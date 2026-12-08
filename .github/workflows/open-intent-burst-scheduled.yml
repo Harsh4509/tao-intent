@@ -1,0 +1,107 @@
+name: Open Intent Burst Scheduled
+
+on:
+  schedule:
+    # Every day at 09:43 UTC.
+    - cron: "43 9 * * *"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Network environment
+        type: choice
+        options:
+          - testnet
+          - mainnet
+        default: testnet
+      intent_count:
+        description: Number of intents to open
+        required: false
+        default: "10"
+      creator_suffix:
+        description: 'Intent creator: suffix of the INTENTS_PRIVATE_KEY_* secret (empty = default creator, e.g. "_2" for INTENTS_PRIVATE_KEY_TESTNET_2)'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # The creator is part of the group so bursts from different creators run in parallel instead of queueing.
+  group: open-intent-broadcasts-${{ (github.event_name == 'workflow_dispatch' && inputs.environment) || 'testnet' }}${{ inputs.creator_suffix }}
+  cancel-in-progress: false
+
+jobs:
+  open-intent-burst:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Mainnet runs only when dispatched with environment=mainnet (schedules are testnet). The
+    # `mainnet` environment holds the mainnet key and RPCs, is limited to main and needs a
+    # reviewer; `testnet` holds the testnet keys and RPCs. Only the chosen network's secrets
+    # are passed in.
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+    timeout-minutes: 60
+    env:
+      INTENT_ENV: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+      SEPOLIA_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SEPOLIA_RPC_URL || '' }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.ARBITRUM_SEPOLIA_RPC_URL || '' }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_TESTNET_RPC_URL || '' }}
+      ETH_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.ETH_RPC_URL || '' }}
+      BASE_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.BASE_RPC_URL || '' }}
+      SUBTENSOR_EVM_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_RPC_URL || '' }}
+      # Empty suffix resolves to the default INTENTS_PRIVATE_KEY_* secret, so scheduled runs are unchanged.
+      INTENTS_PRIVATE_KEY_TESTNET: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets[format('INTENTS_PRIVATE_KEY_TESTNET{0}', inputs.creator_suffix)] || '' }}
+      INTENTS_PRIVATE_KEY_MAINNET: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets[format('INTENTS_PRIVATE_KEY_MAINNET{0}', inputs.creator_suffix)] || '' }}
+      QUOTER_API_BASE_URL_TESTNET: ${{ vars.QUOTER_API_BASE_URL_TESTNET }}
+      QUOTER_API_BASE_URL_MAINNET: ${{ vars.QUOTER_API_BASE_URL_MAINNET }}
+      OPEN_INTENT_SUBTENSOR_NETUID: ${{ vars.OPEN_INTENT_SUBTENSOR_NETUID }}
+      OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY }}
+      OPEN_INTENT_ALPHA_NETUID: ${{ vars.OPEN_INTENT_ALPHA_NETUID }}
+      OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY }}
+      TRANSFER_TAO_TO_ADDRESS: ${{ vars.TRANSFER_TAO_TO_ADDRESS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Validate required environment variables
+        run: |
+          source script/open-intent-chains.sh
+          require_open_intent_env
+
+      - name: Install JS dependencies
+        run: npm install --prefix script/js
+
+      - name: Open intent burst
+        env:
+          INTENT_COUNT: ${{ inputs.intent_count || '10' }}
+        run: bash script/open-intent-burst.sh --intent-count "$INTENT_COUNT"
+
+      # One unfillable open with non-user refundTo (stage SOLVER_2) so refund path exercises refundTo.
+      # SOLVER_2 exists on testnet only; skip on mainnet dispatch.
+      - name: Open one unfillable intent with refundTo SOLVER_2
+        if: env.INTENT_ENV == 'testnet'
+        env:
+          OPEN_INTENT_REFUND_TO: "0x125aaDcC9897e92eb00b82A17757f0A821081aC6"
+        run: bash script/open-intent-random-once.sh --unfillable --smallest-amount
+
+      # Testnet only. wstTao stays on the manual scenario while root addStake on the
+      # vault hotkey reverts BasketDepositPending; that step was failing the job
+      # before wstAlpha ran.
+      - name: Open wstAlpha intents
+        if: env.INTENT_ENV == 'testnet'
+        env:
+          OPEN_INTENT_ALLOW_ORDER_ID_DRIFT: "1"
+        run: |
+          npm install --prefix script/test
+          cd script/js && npm run test:intents:intent-wst-alpha

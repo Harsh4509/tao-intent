@@ -1,0 +1,17 @@
+{
+  "contracts": [
+    "RootSettler",
+    "FullSettler",
+    "LayerZeroFullSettler",
+    "TaoFullSettler",
+    "SettlementChainFullSettler",
+    "BatchExecutor",
+    "TaoAlphaSwap",
+    "TaoAlphaSwapV2",
+    "TaoGammaMintHelper",
+    "FullSettlerV2",
+    "OftFullSettlerV2",
+    "TaoFullSettlerV2",
+    "RootSettlerV2"
+  ]
+}

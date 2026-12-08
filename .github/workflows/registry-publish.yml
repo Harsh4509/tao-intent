@@ -1,0 +1,141 @@
+name: Registry Publish
+
+# Publishes registry/ on merge to main whenever registry/package.json carries a new
+# version: npm package to GitHub Packages + git tag registry-vX.Y.Z + GitHub Release
+# with tarball and machine-readable diff.json + Slack notification. Fully automated —
+# the human decision happened at PR review, where the freshness gate enforced the bump.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "registry/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write # tag + release
+  packages: write # npm publish
+
+concurrency:
+  group: registry-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    environment: notifications
+    env:
+      FOUNDRY_PROFILE: default
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+          fetch-depth: 0 # tags + history needed for diff vs previous release
+
+      - name: Resolve version, skip if already published
+        id: ver
+        run: |
+          VERSION=$(jq -r .version registry/package.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/registry-v$VERSION" >/dev/null; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "registry-v$VERSION already published; nothing to do."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            PREV_TAG=$(git tag -l 'registry-v*' --sort=-v:refname | head -n1)
+            echo "prev_tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
+            echo "Publishing registry-v$VERSION (previous: ${PREV_TAG:-none})"
+          fi
+
+      - name: Install Foundry
+        if: steps.ver.outputs.skip != 'true'
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Setup Node
+        if: steps.ver.outputs.skip != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+
+      - name: Verify registry freshness
+        if: steps.ver.outputs.skip != 'true'
+        run: |
+          make registry
+          if ! git diff --exit-code -- registry/; then
+            echo "::error::registry/ on main is stale — regeneration produced a diff. Fix forward with 'make registry'."
+            exit 1
+          fi
+
+      - name: Build diff.json vs previous release
+        if: steps.ver.outputs.skip != 'true'
+        run: |
+          if [[ -n "${{ steps.ver.outputs.prev_tag }}" ]]; then
+            node script/registry/diff-registry.mjs --from "${{ steps.ver.outputs.prev_tag }}" > /tmp/registry-diff.json
+          else
+            node script/registry/diff-registry.mjs > /tmp/registry-diff.json
+          fi
+          jq '{from, to, critical, changes: (.changes | length)}' /tmp/registry-diff.json
+
+      - name: Publish to GitHub Packages
+        if: steps.ver.outputs.skip != 'true'
+        working-directory: registry
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish
+          npm pack --pack-destination /tmp
+
+      - name: Tag + GitHub Release
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          CRITICAL=$(jq -r .critical /tmp/registry-diff.json)
+          CHANGES=$(jq -r '.changes | length' /tmp/registry-diff.json)
+          TITLE="Registry v$VERSION"
+          [[ "$CRITICAL" == "true" ]] && TITLE="$TITLE 🚨 (critical)"
+          {
+            echo "Registry release v$VERSION — $CHANGES change(s) vs ${{ steps.ver.outputs.prev_tag || 'initial' }}."
+            echo ""
+            echo '```json'
+            jq '[.changes[] | select(.path != "") | {file, path, kind, old, new, critical}] | .[:40]' /tmp/registry-diff.json
+            echo '```'
+            echo ""
+            echo "Full machine-readable diff attached as diff.json."
+          } > /tmp/release-notes.md
+          gh release create "registry-v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes-file /tmp/release-notes.md \
+            /tmp/tao-com-official-intents-registry-*.tgz \
+            "/tmp/registry-diff.json#diff.json"
+
+      - name: Notify Slack
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.ABI_CHANGES_SLACK_WEBHOOK_URL }}
+        run: |
+          if [[ -z "$SLACK_WEBHOOK_URL" ]]; then
+            echo "No Slack webhook configured; skipping notification."
+            exit 0
+          fi
+          VERSION="${{ steps.ver.outputs.version }}"
+          CRITICAL=$(jq -r .critical /tmp/registry-diff.json)
+          AFFECTS=$(jq -r '[.changes[].affects[]] | unique | join(", ")' /tmp/registry-diff.json)
+          FILES=$(jq -r '[.changes[].file] | unique | .[:10] | join(", ")' /tmp/registry-diff.json)
+          RELEASE_URL="${{ github.server_url }}/${{ github.repository }}/releases/tag/registry-v$VERSION"
+          if [[ "$CRITICAL" == "true" ]]; then
+            HEADER=":rotating_light: *Registry v$VERSION published — CRITICAL changes*"
+          else
+            HEADER=":package: Registry v$VERSION published"
+          fi
+          TEXT="$HEADER\nChanged: $FILES\nAffects: ${AFFECTS:-none}\n<$RELEASE_URL|Release + diff.json>"
+          curl -sf -X POST -H 'Content-type: application/json' \
+            --data "$(jq -n --arg text "$TEXT" '{text: ($text | gsub("\\\\n"; "\n"))}')" \
+            "$SLACK_WEBHOOK_URL"

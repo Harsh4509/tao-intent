@@ -1,0 +1,93 @@
+# The shared Dependabot review from tao-com-official/ci-workflows; this file only calls it. Keep the file name:
+# the self-test below watches it. The review's script and rules (.github/actions/dependabot-review/ there) come from
+# ci-workflows.
+name: Dependabot review
+
+# Why no PR trigger: a workflow that Dependabot triggers with `pull_request` gets a read-only token, so the review
+# could not post its comment, label and status there, and `pull_request_target` (a token that can write, on events
+# that Dependabot or anyone else can cause) is not used (owner decision). The review therefore runs on the daily
+# schedule and on workflow_dispatch, never on a Dependabot PR event: a new Dependabot PR, or a new push to one, is
+# reviewed at the next scheduled run, or at once when you run this workflow by hand (the pr input names the PR).
+# After a review is posted the PR's AI review runs (rerun_workflows below) are re-run, so they see its status.
+#
+# To accept a MED or HIGH review, a person with write access who is on an accept_team team (devops) runs this workflow
+# by hand: Actions, Dependabot review, Run workflow, pr = the PR number, action = accept, sha = the commit you reviewed
+# (the review comment shows it). It is refused unless sha is the PR's current commit and the commit of its review, so a
+# new push needs a new review and a new acceptance, and running an old accept again after a push accepts nothing;
+# `withdraw` (accept_team only) takes it back. The
+# `deps-review:accepted` label only shows an acceptance: adding or removing it does nothing. A workflow_dispatch run
+# uses the caller of the branch it is started on (only people with write access can start one); the schedule uses the
+# default branch's.
+# See .github/actions/dependabot-review/README.md in ci-workflows.
+on:
+  # Every open Dependabot PR that needs a review: a new one, a new push, and reviews held because a version is under
+  # 7 days old.
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR number: to review now (empty: every open Dependabot PR that needs a review), or to accept or withdraw (required)'
+        type: string
+        default: ''
+      action:
+        description: 'review: review now. accept: accept the review of commit sha of that PR (needs write access). withdraw: take the acceptance back'
+        type: choice
+        options: [review, accept, withdraw]
+        default: review
+      sha:
+        description: 'accept only (required): the PR commit you reviewed, 7 to 40 hex characters. Refused unless it is the PR current commit and the commit of its review'
+        type: string
+        default: ''
+  # Self-test: a PR that changes this file (a repin) reviews one real Dependabot PR with the new version without
+  # publishing anything; the would-be comment is in the job summary.
+  pull_request:
+    paths:
+      - .github/workflows/dependabot-review.yml
+
+permissions: {}
+
+concurrency:
+  # The `selftest-` prefix keeps the self-test (pull_request) out of a dispatch run's group for the same PR number:
+  # the two would share a group, and cancel-in-progress would cancel one of them. Accepts and withdraws of one PR share
+  # one group (`acceptance-`) and queue instead of cancelling each other; a review of the same PR is in another group,
+  # so it never cancels one, nor one it. (A publish can still overwrite an acceptance made at the same moment: the
+  # person runs the accept again.)
+  group: >-
+    dependabot-review-${{ github.event_name == 'pull_request' && 'selftest-' || '' }}${{
+    (github.event.inputs.action == 'accept' || github.event.inputs.action == 'withdraw') && 'acceptance-' || '' }}${{
+    github.event.pull_request.number || github.event.inputs.pr || github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event.inputs.action != 'accept' && github.event.inputs.action != 'withdraw' }}
+
+jobs:
+  dependabot-review:
+    # The most the called jobs can have. The publish and accept jobs write (comment, label, statuses); the two re-run jobs
+    # have actions: write, to re-run the PR's AI review runs, and nothing else that writes; the review job only reads.
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+      checks: read
+      actions: write
+    uses: tao-com-official/ci-workflows/.github/workflows/dependabot-review.yml@133a3b542deceb5cda300907a4100b0e3e32b965 # dependabot-review-v0.5.0
+    with:
+      dependabot_ready_checks: ${{ vars.DEPENDABOT_READY_CHECKS }}
+      runs_on: blacksmith-2vcpu-ubuntu-2404
+      pr: ${{ github.event.inputs.pr }}
+      action: ${{ github.event.inputs.action }}
+      sha: ${{ github.event.inputs.sha }}
+      # The workflow files of the AI reviews to re-run once the review or acceptance is posted (comma-separated, file
+      # names in .github/workflows). tao.com-api: claude-code-review.yml,security-review.yml,accuracy.yaml
+      rerun_workflows: ai-review.yml
+      # Who may accept or withdraw (comma-separated team slugs): an accepted MED or HIGH review lets the AI review
+      # checks pass for that PR, so it is a critical approval. Read with the CI reader app; without it nobody can.
+      accept_team: devops
+      # The CI reader app reads the team's members (needs the Members: read org permission), as for risk-gate.
+      # Members of a child team count. Accept and withdraw run only from the default branch.
+      ci-reader-app-client-id: ${{ vars.CI_READER_APP_CLIENT_ID }}
+    # No Claude secret: the review has no model step. The one secret is the CI reader app's key, which only the accept
+    # run uses, to read accept_team. Repin this file and the workflow together: a workflow older than accept_team does
+    # not declare this secret, so this caller on an old pin fails at startup.
+    secrets:
+      ci-reader-app-private-key: ${{ secrets.CI_READER_APP_PRIVATE_KEY }}

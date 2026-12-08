@@ -1,0 +1,64 @@
+{
+  "_readme": "HAND-EDITED. Which repo consumes which registry paths. Drives repository_dispatch targeting and Slack @-mentions when a release touches a path a consumer depends on. slackGroup values are placeholders until channel conventions are decided.",
+  "consumers": [
+    {
+      "repo": "tao-com-official/web-app",
+      "slackGroup": "@fe-oncall",
+      "paths": [
+        "chains/*",
+        "environments/*",
+        "contracts/typehashes.json",
+        "contracts/structs.json",
+        "contracts/constants.json",
+        "contracts/errors.json",
+        "contracts/abis/FullSettler.json"
+      ]
+    },
+    {
+      "repo": "tao-com-official/browser-extension",
+      "slackGroup": "@fe-oncall",
+      "paths": [
+        "chains/*",
+        "contracts/typehashes.json",
+        "contracts/structs.json",
+        "contracts/abis/FullSettler.json"
+      ]
+    },
+    {
+      "repo": "tao-com-official/cross-swap-backend-service",
+      "slackGroup": "@be-oncall",
+      "paths": [
+        "chains/*",
+        "environments/*",
+        "contracts/events.json",
+        "contracts/events-v2.json",
+        "contracts/errors-v2.json",
+        "contracts/abis/FullSettlerV2.json",
+        "contracts/abis/OftFullSettlerV2.json",
+        "contracts/abis/TaoFullSettlerV2.json",
+        "contracts/abis/RootSettlerV2.json",
+        "contracts/enums.json"
+      ]
+    },
+    {
+      "repo": "tao-com-official/tao-intent-solver",
+      "slackGroup": "@solver-oncall",
+      "paths": [
+        "chains/*",
+        "environments/*",
+        "contracts/*"
+      ]
+    },
+    {
+      "repo": "tao-com-official/tao-intents-observability",
+      "slackGroup": "@obs-oncall",
+      "paths": [
+        "chains/*",
+        "contracts/abis/*",
+        "contracts/roles.json",
+        "contracts/events.json",
+        "contracts/enums.json"
+      ]
+    }
+  ]
+}

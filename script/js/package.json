@@ -1,0 +1,48 @@
+{
+  "name": "tao-intents-smart-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "quoter-api": "node quoter-api.js",
+    "create-pool-v3": "node create-pool-v3.js",
+    "quote-v3": "node quote-v3.js",
+    "pool-balances-v3": "node pool-balances-v3.js",
+    "show-balances-and-liquidity": "tsx show-balances-and-liquidity.ts",
+    "test:intents": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/run-all.ts",
+    "test:intents:s1": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/s1-usdc-chain-mesh.ts",
+    "test:intents:s2": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/s2-refund.ts",
+    "test:intents:s2-verify": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/s2-refund-verify.ts",
+    "test:intents:s3": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/s3-fee-cap.ts",
+    "test:intents:intent-p13-p14": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p13-p14-subnet-out.ts",
+    "test:intents:intent-p20-p21": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p20-p21-tao-evm-out.ts",
+    "test:intents:intent-p27-p28": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p27-p28-wtao-out.ts",
+    "test:intents:intent-p34-p35": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p34-p35-usdc-out.ts",
+    "test:intents:intent-p36-p43": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p36-p43-tao-substrate-in.ts",
+    "test:intents:intent-p37-p44": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p37-p44-subnet-in.ts",
+    "test:intents:intent-p38-p45": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p38-p45-tao-evm-in.ts",
+    "test:intents:intent-p39-p46": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p39-p46-wtao-in.ts",
+    "test:intents:intent-p40-p47": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-p40-p47-usdc-subtensor-in.ts",
+    "test:intents:intent-wst-tao": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-wst-tao-in.ts",
+    "test:intents:intent-wst-alpha": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-wst-alpha-in.ts",
+    "test:intents:aswap-rt-p30-p12": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-rt-p30-p12-usdc-subnets.ts",
+    "test:intents:aswap-rt-p31-p19": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-rt-p31-p19-usdc-tao-evm.ts",
+    "test:intents:aswap-rt-p32-p26": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-rt-p32-p26-usdc-wtao.ts",
+    "test:intents:aswap-rt-p23-p11": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-rt-p23-p11-wtao-subnets.ts",
+    "test:intents:aswap-rt-p16": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-rt-p16-tao-evm-subnets.ts",
+    "test:intents:aswap-p29": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-p29-usdc-to-tao-substrate.ts",
+    "test:intents:aswap-p22": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/aswap-p22-wtao-to-tao-substrate.ts",
+    "test:intents:gas-destination-fills": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/gas-destination-fills.ts",
+    "intent-gas-lookup": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/intent-gas-lookup.ts",
+    "quote:eth-subtensor-matrix": "NODE_PATH=\"${INIT_CWD}/node_modules${NODE_PATH:+:$NODE_PATH}\" tsx ../test/scenarios/eth-subtensor-quote-matrix.ts"
+  },
+  "dependencies": {
+    "@polkadot/util-crypto": "^13.5.9",
+    "ethers": "^6.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

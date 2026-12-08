@@ -1,0 +1,377 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - staging
+      - main
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+env:
+  FOUNDRY_PROFILE: ci
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  set-tags:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    outputs:
+      git_ref: ${{ steps.check-git-ref.outputs.git_ref }}
+      git_branch: ${{ steps.check-git-ref.outputs.git_branch }}
+      git_target_branch: ${{ steps.check-git-ref.outputs.git_target_branch }}
+    steps:
+      - name: Check git ref
+        id: check-git-ref
+        run: |
+          if [[ -n "${{ github.event.pull_request.head.sha }}" ]]; then
+            {
+              echo "git_branch=${GITHUB_HEAD_REF}"
+              echo "git_target_branch=${GITHUB_BASE_REF}"
+              echo "git_ref=${{ github.event.pull_request.head.sha }}"
+            } >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "git_branch=${GITHUB_REF#refs/heads/}"
+              echo "git_target_branch=${GITHUB_REF#refs/heads/}"
+              echo "git_ref=$GITHUB_REF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+  detect-changes:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists a pull request's files through the API
+    outputs:
+      solidity_changed: ${{ steps.filter.outputs.solidity }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        id: filter
+        with:
+          filters: |
+            solidity:
+              - '**/*.sol'
+              - 'foundry.toml'
+              - 'foundry.lock'
+              - '.gitmodules'
+              - 'lib/**'
+              - 'slither.config.json'
+              - '.github/slither/**'
+              - '.github/workflows/test.yml'
+
+  check:
+    strategy:
+      fail-fast: true
+
+    name: Foundry project
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: [set-tags, detect-changes]
+    if: needs.detect-changes.outputs.solidity_changed == 'true'
+    permissions:
+      contents: read
+      pull-requests: write # the coverage comment
+    env:
+      OWNER_PRIVATE_KEY: "0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Show Forge version
+        run: |
+          forge --version
+
+      # The org static quality gate's forge-fmt checks every other .sol file a PR touches;
+      # .github/static-quality-gate.json excludes test/ and script/ from the gate, so they're checked here.
+      - name: Run Forge fmt (test and script)
+        run: forge fmt --check test script
+
+      - name: Run Forge build
+        run: |
+          # test/fizz is a Medusa harness. FuzzTester embeds every settler, so it is over the
+          # EIP-170 limit by design. It is not a .t.sol file, so the sizes check treats it as deployed code.
+          # test/harnesses holds other EIP-170-over inherit harnesses (e.g. TaoAlphaSwapV2RouteHarness).
+          forge build --sizes --skip 'test/fizz/**' --skip 'test/harnesses/**'
+        id: build
+
+      - name: Run Forge coverage
+        env:
+          # [profile.ci] keeps compilation_restrictions for the size build. Those split
+          # the compile and break forge coverage instrumentation (~76% on an otherwise
+          # fully covered tree). [profile.coverage] is the same settings without them.
+          FOUNDRY_PROFILE: coverage
+        run: |
+          mkdir -p coverage
+          # test/fizz is a Medusa harness. Forge only executes FoundryTester, so its lines
+          # land in the lcov denominator and pull the rate down. Skip the directory.
+          forge coverage --report lcov -r coverage/current.lcov --nmp "test/fork/*" --no-match-coverage "(script|test|mocks)" --skip 'test/fizz/**'
+        id: coverage
+
+      - name: Retrieve master coverage
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: coverage/base_lcov.lcov
+          key: coverage-lcov-${{ github.event.pull_request.base.ref }}-${{ github.sha }}
+          restore-keys: |
+            coverage-lcov-${{ github.event.pull_request.base.ref }}-
+
+      - name: Save coverage to cache (push to main/staging)
+        if: github.event_name == 'push'
+        run: cp coverage/current.lcov coverage/base_lcov.lcov
+
+      - name: Upload coverage cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: coverage/base_lcov.lcov
+          key: coverage-lcov-${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Compare coverage
+        if: github.event_name == 'pull_request'
+        id: coverage-check
+        run: |
+          parse_lcov_coverage() {
+            local file="$1"
+            local lines_hit=0 lines_found=0
+            while IFS= read -r line; do
+              case "$line" in
+                LH:*) lines_hit=$((lines_hit + ${line#LH:})) ;;
+                LF:*) lines_found=$((lines_found + ${line#LF:})) ;;
+              esac
+            done < "$file"
+            if [ "$lines_found" -eq 0 ]; then
+              echo "0"
+            else
+              echo "scale=4; $lines_hit / $lines_found * 100" | bc
+            fi
+          }
+
+          CURRENT=$(parse_lcov_coverage coverage/current.lcov)
+          echo "current_coverage=$CURRENT" >> "$GITHUB_OUTPUT"
+
+          if [ -f coverage/base_lcov.lcov ]; then
+            BASE=$(parse_lcov_coverage coverage/base_lcov.lcov)
+            echo "base_coverage=$BASE" >> "$GITHUB_OUTPUT"
+            DIFF=$(echo "scale=4; $CURRENT - $BASE" | bc)
+            echo "coverage_diff=$DIFF" >> "$GITHUB_OUTPUT"
+            echo "has_base=true" >> "$GITHUB_OUTPUT"
+
+            if (( $(echo "$DIFF < -0.1" | bc -l) )); then
+              echo "regression=true" >> "$GITHUB_OUTPUT"
+              echo "::error::Coverage regression detected: ${CURRENT}% (current) vs ${BASE}% (base). Diff: ${DIFF}%"
+            else
+              echo "regression=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "has_base=false" >> "$GITHUB_OUTPUT"
+            echo "regression=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No base coverage found in cache. Skipping comparison."
+          fi
+
+      - name: Post coverage comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          CURRENT_COVERAGE: ${{ steps.coverage-check.outputs.current_coverage }}
+          HAS_BASE: ${{ steps.coverage-check.outputs.has_base }}
+          BASE_COVERAGE: ${{ steps.coverage-check.outputs.base_coverage }}
+          COVERAGE_DIFF: ${{ steps.coverage-check.outputs.coverage_diff }}
+          REGRESSION: ${{ steps.coverage-check.outputs.regression }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const current = process.env.CURRENT_COVERAGE;
+            const hasBase = process.env.HAS_BASE === 'true';
+            const base = process.env.BASE_COVERAGE;
+            const diff = process.env.COVERAGE_DIFF;
+            const regression = process.env.REGRESSION === 'true';
+
+            let body = `## 📊 Coverage Report\n\n`;
+            body += `| Metric | Value |\n|--------|-------|\n`;
+            body += `| Current coverage | **${current}%** |\n`;
+
+            if (hasBase) {
+              const icon = parseFloat(diff) >= 0 ? '🟢' : '🔴';
+              body += `| Base coverage (${context.payload.pull_request.base.ref}) | ${base}% |\n`;
+              body += `| Diff | ${icon} ${diff}% |\n`;
+            } else {
+              body += `| Base coverage | ⚠️ Not available (first run) |\n`;
+            }
+
+            if (regression) {
+              body += `\n> **⛔ This PR reduces test coverage. Please add tests to cover the new/modified code.**`;
+            }
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body.includes('📊 Coverage Report'));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Fail on coverage regression
+        if: github.event_name == 'pull_request' && steps.coverage-check.outputs.regression == 'true'
+        run: |
+          echo "❌ Coverage regression detected. Failing the check."
+          exit 1
+
+  test-fork-testnet:
+    name: test-fork-testnet
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    environment: testnet-rpc
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.solidity_changed == 'true'
+    env:
+      SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ secrets.ARBITRUM_SEPOLIA_RPC_URL }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ secrets.SUBTENSOR_EVM_TESTNET_RPC_URL }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Validate required environment variables
+        run: |
+          for var in SEPOLIA_RPC_URL ARBITRUM_SEPOLIA_RPC_URL SUBTENSOR_EVM_TESTNET_RPC_URL; do
+            if [[ -z "${!var}" ]]; then
+              echo "Missing required env var: $var"
+              exit 1
+            fi
+          done
+
+      - name: Run fork testnet tests
+        run: make test-fork-testnet
+
+  # forge test on the production compiler settings (FOUNDRY_PROFILE=default: via-IR, 100k optimizer
+  # runs). The coverage run above uses profile.coverage (ci settings without compilation_restrictions).
+  forge-test:
+    name: forge test
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.solidity_changed == 'true'
+    env:
+      FOUNDRY_PROFILE: default
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Run forge test
+        run: forge test --no-match-path "test/fork/*"
+
+  # Static analysis of src/ (slither.config.json scopes it). Fails when a High-impact finding isn't in
+  # .github/slither/baseline.json, counted per detector, contract and function; Medium and Low go to the
+  # job summary. The 27 Highs on main when this landed are baselined untriaged: see the PR that added it.
+  slither:
+    name: slither
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.solidity_changed == 'true'
+    env:
+      FOUNDRY_PROFILE: ci
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      # A venv: Ubuntu 24.04's system Python refuses pip installs (PEP 668).
+      - name: Install slither
+        run: |
+          python3 -m venv "$RUNNER_TEMP/slither"
+          "$RUNNER_TEMP/slither/bin/pip" install slither-analyzer==0.11.6
+
+      # --fail-none: the baseline gate below decides pass or fail.
+      - name: Run slither
+        run: |
+          "$RUNNER_TEMP/slither/bin/slither" . --config-file slither.config.json --fail-none --json slither.json
+
+      - name: Compare with the baseline
+        run: python3 .github/slither/gate.py slither.json .github/slither/baseline.json
+
+  # The one check to require. The Solidity jobs skip when no Solidity, Foundry config or submodule
+  # changed; this job always runs and fails if any of them failed or was cancelled.
+  solidity:
+    name: Solidity checks
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    needs: [detect-changes, check, forge-test, slither]
+    if: always()
+    steps:
+      - name: Fail if a Solidity job failed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do
+            if [[ "$r" == "failure" || "$r" == "cancelled" ]]; then
+              exit 1
+            fi
+          done
+
+  check-copyright:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: ["set-tags"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ needs.set-tags.outputs.git_ref }}
+      - name: Find files MISSING SPDX
+        run: |
+          MISSING_SPDX=$(grep -rL "SPDX-License-Identifier" src/contracts/ src/interfaces/ --include="*.sol" || true)
+
+          if [[ -n "$MISSING_SPDX" ]]; then
+              echo "❌ Error: The following files are missing the SPDX-License-Identifier:"
+              echo "$MISSING_SPDX"
+              exit 1
+          else
+              echo "✅ Success: All files have SPDX identifiers."
+          fi

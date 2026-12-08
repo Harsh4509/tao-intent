@@ -1,0 +1,93 @@
+name: ABI Change Notify
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abi-change-notify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    environment: notifications
+    steps:
+      - name: Skip if no previous commit
+        id: skip
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [[ -z "$BEFORE" || "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "No previous commit on branch; skipping ABI comparison."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "before=$BEFORE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.skip.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Skip if no contract changes
+        if: steps.skip.outputs.skip != 'true'
+        id: changes
+        run: |
+          BEFORE="${{ steps.skip.outputs.before }}"
+          AFTER="${{ github.sha }}"
+          CHANGED=$(git diff --name-only "$BEFORE" "$AFTER" -- 'src/contracts/**' 'foundry.toml' || true)
+          if [[ -z "$CHANGED" ]]; then
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "No settler contract or foundry.toml changes between $BEFORE and $AFTER."
+          else
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            echo "Changed paths:"
+            echo "$CHANGED"
+          fi
+
+      - name: Install Foundry
+        if: steps.skip.outputs.skip != 'true' && steps.changes.outputs.relevant == 'true'
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Build ABIs at before commit
+        if: steps.skip.outputs.skip != 'true' && steps.changes.outputs.relevant == 'true'
+        run: |
+          git checkout "${{ steps.skip.outputs.before }}"
+          forge build
+          cp -r out /tmp/out-before
+
+      - name: Build ABIs at after commit
+        if: steps.skip.outputs.skip != 'true' && steps.changes.outputs.relevant == 'true'
+        run: |
+          git checkout "${{ github.sha }}"
+          forge build
+
+      - name: Setup Node
+        if: steps.skip.outputs.skip != 'true' && steps.changes.outputs.relevant == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Compare ABIs and notify Slack
+        if: steps.skip.outputs.skip != 'true' && steps.changes.outputs.relevant == 'true'
+        working-directory: script/ci
+        env:
+          BEFORE_OUT_DIR: /tmp/out-before
+          AFTER_OUT_DIR: ${{ github.workspace }}/out
+          SLACK_WEBHOOK_URL: ${{ secrets.ABI_CHANGES_SLACK_WEBHOOK_URL }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_EVENT_BEFORE: ${{ steps.skip.outputs.before }}
+        run: |
+          npm ci
+          npm run compare-abis

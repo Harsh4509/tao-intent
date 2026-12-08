@@ -1,0 +1,6 @@
+{
+  "$comment": "Read by the org security gate (ci-workflows security-gate-org.yml) from the base branch. Changing it needs a devops approval. funds_safety report: the org risk gate enforces funds-safety findings and decides approvals.",
+  "mode": "enforce",
+  "funds_safety": "report",
+  "semgrep_exclude_rules": []
+}

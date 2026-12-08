@@ -1,0 +1,26 @@
+{
+  "$comment": "Read by the org static quality gate (static-quality-gate (org)) from the base branch: a change here applies from the next PR on. See the ci-workflows README, Static quality gate.",
+  "mode": "enforce",
+  "checks": {
+    "workflows": "enforce",
+    "shellcheck": "enforce",
+    "hadolint": "enforce",
+    "pr-title": "report",
+    "files": "enforce",
+    "ruff": "enforce",
+    "ruff-format": "enforce",
+    "rustfmt": "enforce",
+    "cargo-deny": "enforce",
+    "forge-fmt": "enforce",
+    "solhint": "enforce",
+    "terraform-fmt": "enforce",
+    "terraform-validate": "enforce",
+    "tflint": "enforce",
+    "helm": "enforce",
+    "kubeconform": "enforce"
+  },
+  "exclude": [
+    "test/**/*.sol",
+    "script/**/*.sol"
+  ]
+}

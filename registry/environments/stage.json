@@ -1,0 +1,10 @@
+{
+  "env": "stage",
+  "chainIds": [
+    11155111,
+    421614,
+    945
+  ],
+  "settlementChainId": 421614,
+  "subtensorChainId": 945
+}

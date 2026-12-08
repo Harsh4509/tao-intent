@@ -1,0 +1,10 @@
+{
+  "ONCHAIN_ORDER_DATA_TYPEHASH": {
+    "preimage": "InputOrderData(address user,address inputTokenToSwapFrom,uint24 poolFee,uint256 inputAmountToSwapFrom,uint32 swapDeadline,address inputToken,uint256 inputAmount,address outputToken,uint256 outputAmount,uint256 destinationChainId,bytes32 recipient,uint16 maxProtocolFeeBps,bytes subtensorData,address refundTo)",
+    "value": "0x9737b0b362a744b403d9e7aec36e74569a858b0731f589837af18740ee3a3df3"
+  },
+  "ONCHAIN_ORDER_DATA_TYPEHASH_V2": {
+    "preimage": "InputOrderData(address user,address inputTokenToSwapFrom,uint24 poolFee,uint256 inputAmountToSwapFrom,uint32 swapDeadline,address inputToken,uint256 inputAmount,address outputToken,uint256 outputAmount,uint256 destinationChainId,bytes32 recipient,uint16 maxProtocolFeeBps,bytes subtensorData,address refundTo,bytes32 deliveryBeneficiary,uint32 deliveryEid)",
+    "value": "0xfa7484201a144df1bbb7510c7adb5925e349e40116dfb14e514c74a42abd469c"
+  }
+}

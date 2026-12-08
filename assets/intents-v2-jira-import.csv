@@ -1,0 +1,197 @@
+Issue Id,Issue Type,Summary,Parent,Labels,Description
+V2-SC-1,Story,"Scaffold FullSettlerV2, TaoFullSettlerV2, and RootSettlerV2",OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. Add FullSettlerV2, TaoFullSettlerV2, and RootSettlerV2 beside the current contracts. The signed order gains deliveryBeneficiary and deliveryEid. fill takes payTo. A normal USDC intent can open, fill, and refund on V2 in tests. WstFillCallBuilder learns the new fill encoding. V1 selectors and storage stay as they are.
+
+Acceptance criteria.
+- The three V2 contracts compile and are deployed in the test suite next to V1. V1 tests still pass unchanged.
+- orderId covers deliveryBeneficiary and deliveryEid. An empty beneficiary with a non-zero deliveryEid, or the reverse, is rejected.
+- fill records payTo. A USDC open, fill, and refund succeed on FullSettlerV2 and TaoFullSettlerV2.
+- RootSettlerV2 still takes custody of bridged USDC and pays claim. It does not forward a root to an origin.
+
+Out of scope. Same-chain release, the slow-buy OFT send, the Subtensor wst redeem, and openFor. Those are later stories on these contracts. No solver, backend, UI, or SDK work."
+V2-SC-2,Story,Keep cross-chain V2 repayment on the settlement chain,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. A cross-chain V2 fill is repaid in USDC on the settlement chain, the same way V1 is. The origin settler bridges that USDC with sendFundsToSettlementChain, including the protocol fee. RootSettlerV2 claim pays payTo. A same-chain fill is not bridged and cannot be claimed. There is no origin claim and no registerChainRoot.
+
+Acceptance criteria.
+- A cross-chain fill's USDC, and its protocol fee, can be bridged to RootSettlerV2 and claimed by payTo after the root.
+- The leaf is keccak256(abi.encode(payTo, tokenId, amount)). tokenId is settlement-chain USDC. One leaf per payTo per bundle.
+- A same-chain fill is rejected by the bridge and by claim. The escrow stays on the origin until the same-chain fill story releases it.
+- V1 sendFundsToSettlementChain and V1 claims are unchanged.
+
+Out of scope. Building the off-chain bundle. That is the solver bundler story. Paying a cross-chain fill on the origin."
+V2-SC-3,Story,Redeem wst on Subtensor V2 open,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. A Subtensor V2 open whose input is a wst vault token redeems it, wraps, and swaps to USDC, then escrows that USDC. fill does not mint or redeem. The escrow is never the vault token. A same-chain Subtensor wst swap stays Block B and is not this open.
+
+Acceptance criteria.
+- open of wstTao or wstAlpha with a destination on another chain produces a USDC escrow. minTaoOut and minStakeToUnstake are 0, matching the current vault calls.
+- fill of that order does not call the vault.
+- open rejects a same-chain Subtensor wst pair. Those stay TaoAlphaSwapV2.
+- An open that names the vault token as escrow, without redeeming it, reverts.
+
+Out of scope. Quoting this route. That is the solver story. Fast fill."
+V2-SC-4,Story,OFT-send a slow wst buy from the Subtensor V2 fill,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. A Subtensor V2 fill whose output is a vault token and whose order carries a delivery instruction OFT-sends that output to deliveryBeneficiary on deliveryEid. It does not transfer the vault token to recipient. A reverted send reverts the fill. The sharedDecimals remainder returns to the executor in the same transaction.
+
+Acceptance criteria.
+- fill with a delivery instruction calls the OFT send and does not transfer the vault token to recipient.
+- A send that reverts leaves the order Deposited and refundable.
+- The remainder below sharedDecimals is returned to msg.sender in the fill transaction.
+- A delivery instruction on a non-Subtensor fill, or on an output that is not a known vault token, reverts.
+- recipient is still recorded as the end user.
+
+Out of scope. Quoting the route, indexing the bridging interval, and the solver's mint batch. Delivery that never credits is not a refund."
+V2-SC-5,Story,Ship same-chain V2 fill,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. When originChainId equals destinationChainId, fill sends the escrowed token to payTo before it returns and marks the order filled. That order is not a merkle leaf. The path is live. There is no flag. Quoting a fast buy waits until the solver can reserve the inventory.
+
+Acceptance criteria.
+- A same-chain fill transfers the escrow to payTo inside the transaction and the order cannot be included in a claim.
+- payTo equal to the settler reverts.
+- Cross-chain fill is unaffected.
+- An unfilled same-chain order refunds after fillDeadline to refundTo: the escrow plus the protocol fee, in USDC for a fast buy and in the wst OFT for a sell.
+
+Out of scope. Quoting a fast buy or a same-chain OFT sell. Solver inventory reservation."
+V2-SC-6,Story,Ship V2 openFor,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. Add openFor and resolveFor. openFor checks the user's EIP-712 signature, checks the signed nonce, and pulls the input from order.user with transferFrom. It does not call permit. A gasless USDC open is the relayer calling USDC.permit, with the settler as spender, and then openFor. Permit2 is not in this bytecode. The path is live. There is no flag. A relayer and an SDK helper come when those pieces are ready.
+
+Acceptance criteria.
+- resolveFor returns the id that openFor will use, including the user's current nonce.
+- openFor pulls from order.user, not from msg.sender. A prior USDC.permit naming the settler as spender is enough. The settler has no permit function.
+- openFor rejects native value and AlphaStake.
+- A token with no allowance to the settler reverts. There is no Permit2 call.
+- open is unaffected.
+
+Out of scope. A relayer, an SDK permit helper, and solver discovery of gasless orders. EIP-1271."
+V2-SC-7,Story,Deploy the V2 settlers beside V1,OE-1733,sc tao-intents-smart-contracts,"Repository: tao-intents-smart-contracts
+
+Goal. Deploy FullSettlerV2, TaoFullSettlerV2, and RootSettlerV2 on the networks that already run V1. Same-chain fill and openFor are live. V1 keeps its addresses and keeps settling the orders already opened on it.
+
+Acceptance criteria.
+- V2 addresses are recorded for the solver, backend, and SDK configs. V1 addresses are unchanged.
+- Same-chain fill of the two wst pairs succeeds on every deployed EVM chain that has a wst OFT peer, and still reverts on Subtensor. openFor succeeds on every deployed chain. There is no flag.
+- A V1 order can still be filled, bridged, claimed, and refunded on the V1 contracts.
+- No V1 order is migrated.
+
+Out of scope. Retiring V1. Solana."
+V2-SV-1,Story,Fill V2 orders with payTo and keep filling V1,OE-1733,solver tao-intent-solver,"Repository: tao-intent-solver
+
+Goal. The solver discovers V2 Open events and fills them. fill passes payTo as the solver account that will claim USDC on the settlement chain, not the executor. V1 orders still fill, and their escrow still bridges, until that book is empty.
+
+Acceptance criteria.
+- A V2 order is discovered from the V2 settler and filled with payTo set to the settlement-chain claim account.
+- A V1 order is still filled and its USDC is still bridged to the V1 RootSettler.
+- The executor is msg.sender. It is not payTo.
+- Same-chain V2 orders are not filled in this story. The settler already accepts them.
+
+Out of scope. The slow-buy mint batch and the wst-redeem quote. Those are their own stories. Gasless discovery."
+V2-SV-2,Story,Quote and fill the slow wst buy,OE-1733,solver tao-intent-solver,"Repository: tao-intent-solver
+
+Goal. Quote a slow wst buy: destination is Subtensor, the delivery instruction names the user on the chain that will receive the OFT, and the output is the vault token. The fill batch is the Block A buy, ending in fill. The settler does the OFT send. The quote includes the LayerZero fee. Repayment is the USDC claim on the settlement chain.
+
+Acceptance criteria.
+- The quote returns one order whose destinationChainId is Subtensor and whose delivery instruction is the user and the destination peer.
+- The fill batch mints the vault token and calls fill. It does not OFT-send.
+- The quoted output is what the user receives after the sharedDecimals remainder.
+- No fast quote is returned.
+
+Out of scope. Inventory fills. Choosing fast versus slow. The contract OFT send, which is V2-SC-4."
+V2-SV-3,Story,Quote the Subtensor wst redeem into USDC,OE-1733,solver tao-intent-solver,"Repository: tao-intent-solver
+
+Goal. Quote an order that opens on Subtensor from wstTao or wstAlpha and pays the user on another chain. The settler redeems to USDC at open. The solver fills the destination from USDC and claims that USDC on the settlement chain. The quote does not escrow the vault token and does not return a fast order.
+
+Acceptance criteria.
+- The quote's input is the vault token on Subtensor and the escrow the solver prices is the USDC that redeem produces.
+- The destination fill is a normal USDC-funded fill. The solver does not redeem or mint.
+- A same-chain Subtensor wst pair is not quoted on this path. It stays Block B.
+- No fast quote is returned.
+
+Out of scope. The redeem inside open, which is V2-SC-3. Fast fill."
+V2-SV-4,Story,Claim V2 repayment on the settlement chain,OE-1733,solver tao-intent-solver,"Repository: tao-intent-solver
+
+Goal. Cross-chain V2 fills keep today's repayment. Bridge the USDC and claim it on the settlement chain for payTo. Do not bridge a same-chain fill, and do not claim one. V1 claims stay on the V1 RootSettler until that book is empty.
+
+Acceptance criteria.
+- A cross-chain V2 fill is bridged with sendFundsToSettlementChain and claimed on RootSettlerV2 to payTo.
+- A same-chain V2 fill is not bridged and produces no claim transaction.
+- A V1 fill is still bridged and claimed on the V1 settler.
+- The claim account is payTo, not the executor.
+
+Out of scope. Origin claims. Forwarding roots to the opening chain."
+V2-SV-5,Story,Build the V2 settlement merkle bundle,OE-1733,solver tao-intent-solver,"Repository: tao-intent-solver
+
+Goal. The bundler keeps the settlement-chain USDC tree. The leaf recipient is payTo from the fill event. Same-chain fills are omitted. Origins are not messaged.
+
+Acceptance criteria.
+- A bundle of cross-chain V2 fills produces one USDC leaf per payTo, and proposeRootBundle is called on RootSettlerV2.
+- A same-chain fill in the same window is absent from the tree.
+- The workflow does not call registerChainRoot and does not send a root to an origin.
+- V1 bundles are unchanged and still use the V1 filler address as the recipient.
+
+Out of scope. A two-level tree. Per-origin roots."
+V2-BE-1,Story,Index V2 order fields and payTo,OE-1733,be cross-swap-backend-service,"Repository: cross-swap-backend-service
+
+Goal. Index V2 Open and IntentFilled, including deliveryBeneficiary, deliveryEid, and payTo. V1 events keep their current rows. An order is attributed to the settler version that emitted it.
+
+Acceptance criteria.
+- A V2 open is stored with the delivery instruction. A V2 fill is stored with payTo.
+- A V1 open and fill still index as they do today, with no delivery instruction and no payTo.
+- Reads do not treat a V1 order as V2 or the reverse.
+
+Out of scope. Bridging status. That is the next story. Quote request fields."
+V2-BE-2,Story,Show a slow buy as bridging until the OFT credits,OE-1733,be cross-swap-backend-service,"Repository: cross-swap-backend-service
+
+Goal. After a slow-buy fill whose OFT send succeeded, the order is bridging until the OFT credits the beneficiary. It is not open, and it is not refundable. Refund state follows the Subtensor fill record, not the delivery.
+
+Acceptance criteria.
+- A filled slow buy with no credit yet is returned as bridging.
+- A credited delivery is returned as filled.
+- A fill that reverted is not bridging. The order stays refundable after the deadline.
+- A send that never credits does not become refundable.
+
+Out of scope. The contract send. Watching a fast fill. Same-chain orders have no bridging interval."
+V2-BE-3,Story,Pass the delivery instruction through quotes and orders,OE-1733,be cross-swap-backend-service,"Repository: cross-swap-backend-service
+
+Goal. The quote and orders APIs accept and return the delivery instruction. The quote path offered in this epic is the slow buy and the existing routes, still repaid in USDC on the settlement chain. No fast quote. No gasless open.
+
+Acceptance criteria.
+- A slow-buy quote request returns an order whose destination is Subtensor and whose delivery instruction is the user's chain.
+- Existing routes return orders with an empty delivery instruction.
+- The API does not return a fast order and does not expose openFor.
+
+Out of scope. Inventory quotes. Choosing fast versus slow inside one order."
+V2-UI-1,Story,Sign a slow wst buy,OE-1733,ui cross-swap-ui,"Repository: cross-swap-ui
+
+Goal. The user can request and sign a slow wst buy. The signed order carries the delivery instruction for the chain they are receiving on. The quote they sign is the one the API returned. No fast quote is offered.
+
+Acceptance criteria.
+- Choosing wst on another chain produces a signature over the slow-buy order, including deliveryBeneficiary and deliveryEid.
+- The signed order matches the quote. The UI does not rewrite the destination or the delivery instruction.
+- No fast alternative is shown.
+
+Out of scope. Gasless signing. A same-chain fast buy. Inventory selection."
+V2-UI-2,Story,Show a slow buy as bridging,OE-1733,ui cross-swap-ui,"Repository: cross-swap-ui
+
+Goal. After the user signs a slow buy, the order shows as bridging from the successful fill until the OFT credits. It does not show as open, and it does not offer a refund while the fill stands.
+
+Acceptance criteria.
+- A filled slow buy that has not credited yet renders as bridging.
+- A credited delivery renders as complete.
+- A still-deposited order can still be refunded after the deadline. A filled one cannot.
+
+Out of scope. A status the API does not return. Fast-fill progress."
+V2-SDK-1,Story,Encode the V2 order and fill,OE-1733,sdk intents-sdk,"Repository: intents-sdk
+
+Goal. The SDK encodes the V2 order, including the delivery instruction, and the fill calldata that passes payTo. It does not add an openFor helper. Callers that still speak V1 keep the V1 encoding.
+
+Acceptance criteria.
+- Encoding a V2 order includes deliveryBeneficiary and deliveryEid in the id preimage.
+- Encoding a V2 fill places payTo in the fill arguments.
+- A V1 encode is unchanged.
+- There is no openFor or permit helper in this change.
+
+Out of scope. Gasless open. Submitting the transaction."

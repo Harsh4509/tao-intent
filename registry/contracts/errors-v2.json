@@ -1,0 +1,629 @@
+{
+  "AccessControlBadConfirmation": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x6697b232",
+    "signature": "AccessControlBadConfirmation()"
+  },
+  "AccessControlUnauthorizedAccount": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address"
+      },
+      {
+        "name": "neededRole",
+        "type": "bytes32"
+      }
+    ],
+    "selector": "0xe2517d3f",
+    "signature": "AccessControlUnauthorizedAccount(address,bytes32)"
+  },
+  "ECDSAInvalidSignature": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xf645eedf",
+    "signature": "ECDSAInvalidSignature()"
+  },
+  "ECDSAInvalidSignatureLength": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "length",
+        "type": "uint256"
+      }
+    ],
+    "selector": "0xfce698f7",
+    "signature": "ECDSAInvalidSignatureLength(uint256)"
+  },
+  "ECDSAInvalidSignatureS": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "s",
+        "type": "bytes32"
+      }
+    ],
+    "selector": "0xd78bce0c",
+    "signature": "ECDSAInvalidSignatureS(bytes32)"
+  },
+  "EnforcedPause": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xd93c0665",
+    "signature": "EnforcedPause()"
+  },
+  "ExpectedPause": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x8dfc202b",
+    "signature": "ExpectedPause()"
+  },
+  "FullSettlerV2__InsufficientNativeFee": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x0d58f663",
+    "signature": "FullSettlerV2__InsufficientNativeFee()"
+  },
+  "FullSettlerV2__InvalidDelivery": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xa747e7f0",
+    "signature": "FullSettlerV2__InvalidDelivery()"
+  },
+  "FullSettlerV2__InvalidNonce": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xba96ea1d",
+    "signature": "FullSettlerV2__InvalidNonce()"
+  },
+  "FullSettlerV2__InvalidOutputToken": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x4481c403",
+    "signature": "FullSettlerV2__InvalidOutputToken()"
+  },
+  "FullSettlerV2__InvalidPayTo": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x023f385f",
+    "signature": "FullSettlerV2__InvalidPayTo()"
+  },
+  "FullSettlerV2__InvalidSignature": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x4374fdcd",
+    "signature": "FullSettlerV2__InvalidSignature()"
+  },
+  "FullSettlerV2__RefundFailed": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x3fff1d4f",
+    "signature": "FullSettlerV2__RefundFailed()"
+  },
+  "FullSettler__DeadlineNotPassed": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x5cd4b490",
+    "signature": "FullSettler__DeadlineNotPassed()"
+  },
+  "FullSettler__DestinationSettlerNotSet": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x22fa3d33",
+    "signature": "FullSettler__DestinationSettlerNotSet()"
+  },
+  "FullSettler__FillAlreadyExecuted": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x6d3c146c",
+    "signature": "FullSettler__FillAlreadyExecuted()"
+  },
+  "FullSettler__FillDeadlineTooFar": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xe3399579",
+    "signature": "FullSettler__FillDeadlineTooFar()"
+  },
+  "FullSettler__InsufficientEscrowedBalance": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x79b7a2de",
+    "signature": "FullSettler__InsufficientEscrowedBalance()"
+  },
+  "FullSettler__InvalidAmount": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xf4111478",
+    "signature": "FullSettler__InvalidAmount()"
+  },
+  "FullSettler__InvalidCall": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x43eebf0d",
+    "signature": "FullSettler__InvalidCall()"
+  },
+  "FullSettler__InvalidConfig": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xe384bf03",
+    "signature": "FullSettler__InvalidConfig()"
+  },
+  "FullSettler__InvalidInputToken": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xb656cc64",
+    "signature": "FullSettler__InvalidInputToken()"
+  },
+  "FullSettler__InvalidOrderDataType": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x226b9fe3",
+    "signature": "FullSettler__InvalidOrderDataType()"
+  },
+  "FullSettler__InvalidOrderId": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x150c2e7b",
+    "signature": "FullSettler__InvalidOrderId()"
+  },
+  "FullSettler__InvalidOrderStatus": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x75063cb1",
+    "signature": "FullSettler__InvalidOrderStatus()"
+  },
+  "FullSettler__InvalidOrderUser": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xbb9cbd62",
+    "signature": "FullSettler__InvalidOrderUser()"
+  },
+  "FullSettler__InvalidRecipient": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x9666ba93",
+    "signature": "FullSettler__InvalidRecipient()"
+  },
+  "FullSettler__InvalidRefundTo": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xcccaee01",
+    "signature": "FullSettler__InvalidRefundTo()"
+  },
+  "FullSettler__InvalidSwapData": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x336c754d",
+    "signature": "FullSettler__InvalidSwapData()"
+  },
+  "FullSettler__InvalidSwapWethOutput": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "receivedWeth",
+        "type": "uint256"
+      },
+      {
+        "name": "expectedWeth",
+        "type": "uint256"
+      }
+    ],
+    "selector": "0x574c458b",
+    "signature": "FullSettler__InvalidSwapWethOutput(uint256,uint256)"
+  },
+  "FullSettler__NonCanonicalRecipient": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x5a5d77fa",
+    "signature": "FullSettler__NonCanonicalRecipient()"
+  },
+  "FullSettler__NotSupported": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x79edd837",
+    "signature": "FullSettler__NotSupported()"
+  },
+  "FullSettler__ProtocolFeeExceedsMax": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x6a52296e",
+    "signature": "FullSettler__ProtocolFeeExceedsMax()"
+  },
+  "FullSettler__SwapAmountTooLow": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x1ebba5c8",
+    "signature": "FullSettler__SwapAmountTooLow()"
+  },
+  "FullSettler__SwapRouterNotSet": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x38e920ac",
+    "signature": "FullSettler__SwapRouterNotSet()"
+  },
+  "FullSettler__TimestampPassed": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xe30a999a",
+    "signature": "FullSettler__TimestampPassed()"
+  },
+  "FullSettler__TransferFailed": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xa1c9346f",
+    "signature": "FullSettler__TransferFailed()"
+  },
+  "FullSettler__WrongChain": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "givenChainId",
+        "type": "uint256"
+      }
+    ],
+    "selector": "0xf6c70d7e",
+    "signature": "FullSettler__WrongChain(uint256)"
+  },
+  "ReentrancyGuardReentrantCall": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x3ee5aeb5",
+    "signature": "ReentrancyGuardReentrantCall()"
+  },
+  "RootSettler__AlreadyAccounted": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x71890ce3",
+    "signature": "RootSettler__AlreadyAccounted()"
+  },
+  "RootSettler__AlreadyClaimed": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xbdfb76d9",
+    "signature": "RootSettler__AlreadyClaimed()"
+  },
+  "RootSettler__AlreadyDisputed": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x9baaa5ee",
+    "signature": "RootSettler__AlreadyDisputed()"
+  },
+  "RootSettler__BundleInDispute": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x1186330d",
+    "signature": "RootSettler__BundleInDispute()"
+  },
+  "RootSettler__ChallengePeriodEnded": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x95e2ac47",
+    "signature": "RootSettler__ChallengePeriodEnded()"
+  },
+  "RootSettler__ChallengePeriodNotEnded": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x4355bb14",
+    "signature": "RootSettler__ChallengePeriodNotEnded()"
+  },
+  "RootSettler__DuplicateDisputeRoot": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x8c53bbca",
+    "signature": "RootSettler__DuplicateDisputeRoot()"
+  },
+  "RootSettler__InsufficientBundleFunds": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x46bf328e",
+    "signature": "RootSettler__InsufficientBundleFunds()"
+  },
+  "RootSettler__InvalidComposeFrom": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xc725f85d",
+    "signature": "RootSettler__InvalidComposeFrom()"
+  },
+  "RootSettler__InvalidConfig": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x5943eedd",
+    "signature": "RootSettler__InvalidConfig()"
+  },
+  "RootSettler__InvalidLayerZeroEndpoint": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xf621c551",
+    "signature": "RootSettler__InvalidLayerZeroEndpoint()"
+  },
+  "RootSettler__InvalidLzComposeFrom": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xc116c8bb",
+    "signature": "RootSettler__InvalidLzComposeFrom()"
+  },
+  "RootSettler__InvalidMerkleProof": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x14f73165",
+    "signature": "RootSettler__InvalidMerkleProof()"
+  },
+  "RootSettler__InvalidRootBundle": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x3cef965f",
+    "signature": "RootSettler__InvalidRootBundle()"
+  },
+  "RootSettler__InvalidValue": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x355a20e4",
+    "signature": "RootSettler__InvalidValue()"
+  },
+  "RootSettler__NotEnoughUnaccountedBalance": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "unaccountedBalance",
+        "type": "uint256"
+      }
+    ],
+    "selector": "0x96ba0911",
+    "signature": "RootSettler__NotEnoughUnaccountedBalance(uint256)"
+  },
+  "RootSettler__NotInDispute": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xb050cff0",
+    "signature": "RootSettler__NotInDispute()"
+  },
+  "RootSettler__NothingToWithdraw": {
+    "definedIn": [
+      "RootSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x8b2ba075",
+    "signature": "RootSettler__NothingToWithdraw()"
+  },
+  "SafeERC20FailedOperation": {
+    "definedIn": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "name": "token",
+        "type": "address"
+      }
+    ],
+    "selector": "0x5274afe7",
+    "signature": "SafeERC20FailedOperation(address)"
+  },
+  "SubtensorStakingLib__InvalidAmount": {
+    "definedIn": [
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xe3e1216f",
+    "signature": "SubtensorStakingLib__InvalidAmount()"
+  },
+  "SubtensorStakingLib__InvalidRecipient": {
+    "definedIn": [
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0xb23ff7a2",
+    "signature": "SubtensorStakingLib__InvalidRecipient()"
+  },
+  "SubtensorStakingLib__LowerThanExpectedTaoAfterUnstake": {
+    "definedIn": [
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [],
+    "selector": "0x5dbe59fd",
+    "signature": "SubtensorStakingLib__LowerThanExpectedTaoAfterUnstake()"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@tao-com-official/intents-registry",
+  "version": "0.32.0",
+  "description": "Generated single source of truth for TAO intents bridge cross-repo constants: addresses, ABIs, typehashes, structs, roles, enums, errors, events, token vocabulary and price ids.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tao-com-official/tao-intents-smart-contracts.git",
+    "directory": "registry"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "**/*.json",
+    "README.md"
+  ]
+}

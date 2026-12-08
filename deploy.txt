@@ -1,0 +1,62 @@
+# Step by step manual deploy and set up for testing env.
+
+RPC_URL=$ARBITRUM_SEPOLIA_RPC_URL make deploy-root-settler 
+
+# Update root settler on env
+source .env
+
+RPC_URL=$ARBITRUM_SEPOLIA_RPC_URL make deploy-settlementchain-settler
+
+RPC_URL=$SEPOLIA_RPC_URL make deploy-layerzero-settler 
+
+RPC_URL=$SUBTENSOR_EVM_TESTNET_RPC_URL make deploy-tao-settler-direct
+
+
+Root Settler: 0xfF7F11bbb15e7a47c17499d2554bC99152037000
+Arbitrum Sepolia Settler: 0x08B776EfEe10965eabC475Eed9A9675Da92A8121
+Sepolia Settler: 0x52d5368862af882BC4C4C4eFe3E46ac7ab96c46f
+Subtensor EVM Testnet Settler: 
+
+ROOT_SETTLER=0xfF7F11bbb15e7a47c17499d2554bC99152037000
+ARB_SETTLER=0x08B776EfEe10965eabC475Eed9A9675Da92A8121
+SEPOLIA_SETTLER=0x52d5368862af882BC4C4C4eFe3E46ac7ab96c46f
+
+cast send "$ROOT_SETTLER" "setChainSettler(uint256,address)" 11155111 "$SEPOLIA_SETTLER" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+# cast send "$ROOT_SETTLER" "setChainSettler(uint256,address)" 945 "$TAO_SETTLER" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+
+FUNDS_RECEIVED_CALLER_ROLE=$(cast keccak "FUNDS_RECEIVED_CALLER")
+cast send "$ROOT_SETTLER" "grantRole(bytes32,address)" "$FUNDS_RECEIVED_CALLER_ROLE" "$ARB_SETTLER" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+
+cast send "$ROOT_SETTLER" "setChainSettler(uint256,address)" 11155111 "$SEPOLIA_SETTLER" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+cast send "$ROOT_SETTLER" "setChainSettler(uint256,address)" 945 "$TAO_SETTLER" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+
+cast send "$ARB_SETTLER" "setDestinationSettler(uint256,bytes32)" 11155111 "$(to_bytes32 "$SEPOLIA_SETTLER")" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+cast send "$ARB_SETTLER" "setDestinationSettler(uint256,bytes32)" 945 "$(to_bytes32 "$TAO_SETTLER")" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+
+
+
+cast send "$SEPOLIA_SETTLER" "setDestinationSettler(uint256,bytes32)" 421614 "$(to_bytes32 "$ARB_SETTLER")" --rpc-url "$SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+cast send "$SEPOLIA_SETTLER" "setDestinationSettler(uint256,bytes32)" 945 "$(to_bytes32 "$TAO_SETTLER")" --rpc-url "$SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+
+# cast send "$TAO_SETTLER" "setDestinationSettler(uint256,bytes32)" 421614 "$(to_bytes32 "$ARB_SETTLER")" --rpc-url "$SUBTENSOR_EVM_TESTNET_RPC_URL" --private-key "$PRIVATE_KEY"
+# cast send "$TAO_SETTLER" "setDestinationSettler(uint256,bytes32)" 11155111 "$(to_bytes32 "$SEPOLIA_SETTLER")" --rpc-url "$SUBTENSOR_EVM_TESTNET_RPC_URL" --private-key "$PRIVATE_KEY"
+
+cast send "$SEPOLIA_SETTLER" "setLzComposeGasLimit(uint128)" 200000 --rpc-url "$SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+# cast send "$TAO_SETTLER" "setLzComposeGasLimit(uint128)" 200000 --rpc-url "$SUBTENSOR_EVM_TESTNET_RPC_URL" --private-key "$PRIVATE_KEY"
+
+
+
+
+cast send $SEPOLIA_SETTLER   "setRouter(address)"   0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E   --rpc-url "$SEPOLIA_RPC_URL"   --private-key "$PRIVATE_KEY"
+cast send $ROOT_SETTLER   "grantRole(bytes32,address)"   0x0000000000000000000000000000000000000000000000000000000000000000   0xB6a006BF4e057014eF3dBB569926735faE9A7688   --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL"   --private-key "$PRIVATE_KEY"
+
+
+
+cast send $ROOT_SETTLER "grantRole(bytes32,address)" 0x0000000000000000000000000000000000000000000000000000000000000000 $ALT_ADMIN_ADDRESS --rpc-url $ARBITRUM_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
+cast send $ARB_SETTLER "grantRole(bytes32,address)" 0x0000000000000000000000000000000000000000000000000000000000000000 $ALT_ADMIN_ADDRESS --rpc-url $ARBITRUM_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
+cast send $SEPOLIA_SETTLER "grantRole(bytes32,address)" 0x0000000000000000000000000000000000000000000000000000000000000000 $ALT_ADMIN_ADDRESS --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
+
+SOLVER_ROLE=$(cast keccak "SOLVER_ROLE")
+cast send "$ARB_SETTLER" "grantRole(bytes32,address)" "$SOLVER_ROLE" "$SOLVER_ADDRESS" --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+cast send "$SEPOLIA_SETTLER" "grantRole(bytes32,address)" "$SOLVER_ROLE" "$SOLVER_ADDRESS" --rpc-url "$SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY"
+# cast send "$TAO_SETTLER" "grantRole(bytes32,address)" "$SOLVER_ROLE" "$SOLVER_ADDRESS" --rpc-url "$SUBTENSOR_EVM_TESTNET_RPC_URL" --private-key "$PRIVATE_KEY"

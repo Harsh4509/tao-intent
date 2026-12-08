@@ -1,0 +1,14 @@
+{
+  "$comment": "Read by the org ruleset's risk gate (risk-gate (org)) from the base branch. Changing it needs a devops approval. Enforcing: the org gate is the merge gate, the legacy per-repo caller is gone.",
+  "mode": "enforce",
+  "trusted_team": ["smart-contracts-team", "devops"],
+  "critical_approvers": ["devops"],
+  "trusted_bot_workflows": [],
+  "enforce_plus": "all",
+  "ai_review_required": true,
+  "classifier": true,
+  "allowed_bots": ["dependabot[bot]"],
+  "scans_workflow": null,
+  "review_workflows": [".github/workflows/ai-review.yml"],
+  "low_skip_record": true
+}

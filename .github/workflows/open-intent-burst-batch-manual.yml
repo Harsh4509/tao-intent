@@ -1,0 +1,138 @@
+name: Open Intent Burst Batch Manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Network environment
+        type: choice
+        options:
+          - testnet
+          - mainnet
+        default: testnet
+      intent_count:
+        description: Number of intents to open in the batch
+        required: false
+        default: "10"
+      origin_chain_id:
+        description: Optional origin chain ID
+        required: false
+        default: ""
+      destination_chain_id:
+        description: Optional destination chain ID
+        required: false
+        default: ""
+      amount:
+        description: Optional USDC amount per intent, 6 decimals
+        required: false
+        default: ""
+      random_amount:
+        description: Pick a random configured amount instead of the smallest
+        required: false
+        type: boolean
+        default: false
+      unfillable:
+        description: Use quoter, but request 2x the quoted output amount
+        required: false
+        type: boolean
+        default: false
+      deploy_batch_executor:
+        description: Deploy BatchExecutor if no override/config address is set
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-intent-broadcasts-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  open-intent-burst-batch:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Mainnet runs only when the caller picks environment=mainnet; anything else is testnet. The
+    # `mainnet` environment holds the mainnet key and RPCs, is limited to main and needs a
+    # reviewer; `testnet` holds the testnet keys and RPCs. Only the chosen network's secrets
+    # are passed in.
+    environment: ${{ (inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+    timeout-minutes: 20
+    env:
+      INTENT_ENV: ${{ (inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+      SEPOLIA_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.SEPOLIA_RPC_URL || '' }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.ARBITRUM_SEPOLIA_RPC_URL || '' }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_TESTNET_RPC_URL || '' }}
+      ETH_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.ETH_RPC_URL || '' }}
+      BASE_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.BASE_RPC_URL || '' }}
+      SUBTENSOR_EVM_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_RPC_URL || '' }}
+      INTENTS_PRIVATE_KEY_TESTNET: ${{ !(inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_TESTNET || '' }}
+      INTENTS_PRIVATE_KEY_MAINNET: ${{ (inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_MAINNET || '' }}
+      QUOTER_API_BASE_URL_TESTNET: ${{ vars.QUOTER_API_BASE_URL_TESTNET }}
+      QUOTER_API_BASE_URL_MAINNET: ${{ vars.QUOTER_API_BASE_URL_MAINNET }}
+      OPEN_INTENT_SUBTENSOR_NETUID: ${{ vars.OPEN_INTENT_SUBTENSOR_NETUID }}
+      OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY }}
+      OPEN_INTENT_ALPHA_NETUID: ${{ vars.OPEN_INTENT_ALPHA_NETUID }}
+      OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY }}
+      TRANSFER_TAO_TO_ADDRESS: ${{ vars.TRANSFER_TAO_TO_ADDRESS }}
+      INPUT_INTENT_COUNT: ${{ inputs.intent_count || '10' }}
+      INPUT_ORIGIN_CHAIN_ID: ${{ inputs.origin_chain_id }}
+      INPUT_DESTINATION_CHAIN_ID: ${{ inputs.destination_chain_id }}
+      INPUT_AMOUNT: ${{ inputs.amount }}
+      INPUT_RANDOM_AMOUNT: ${{ inputs.random_amount }}
+      INPUT_UNFILLABLE: ${{ inputs.unfillable }}
+      INPUT_DEPLOY_BATCH_EXECUTOR: ${{ inputs.deploy_batch_executor }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Validate required environment variables
+        run: |
+          source script/open-intent-chains.sh
+          require_open_intent_env
+
+      - name: Install JS dependencies
+        run: npm install --prefix script/js
+
+      - name: Open intent burst batch
+        run: |
+          args=(--intent-count "$INPUT_INTENT_COUNT")
+
+          if [ -n "$INPUT_ORIGIN_CHAIN_ID" ]; then
+            args+=(--origin-chain-id "$INPUT_ORIGIN_CHAIN_ID")
+          fi
+
+          if [ -n "$INPUT_DESTINATION_CHAIN_ID" ]; then
+            args+=(--destination-chain-id "$INPUT_DESTINATION_CHAIN_ID")
+          fi
+
+          if [ -n "$INPUT_AMOUNT" ]; then
+            args+=(--amount "$INPUT_AMOUNT")
+          fi
+
+          if [ "$INPUT_RANDOM_AMOUNT" = "true" ]; then
+            args+=(--random-amount)
+          fi
+
+          if [ "$INPUT_UNFILLABLE" = "true" ]; then
+            args+=(--unfillable)
+          fi
+
+          if [ "$INPUT_DEPLOY_BATCH_EXECUTOR" = "true" ]; then
+            args+=(--deploy-batch-executor)
+          fi
+
+          bash script/open-intent-burst-batch.sh "${args[@]}"

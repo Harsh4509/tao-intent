@@ -1,0 +1,10 @@
+{
+  "env": "mainnet",
+  "chainIds": [
+    1,
+    8453,
+    964
+  ],
+  "settlementChainId": 8453,
+  "subtensorChainId": 964
+}

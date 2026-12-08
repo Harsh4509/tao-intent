@@ -1,0 +1,28 @@
+{
+  "BPS_DENOMINATOR": 10000,
+  "MAX_FILL_DEADLINE_DURATION": 86400,
+  "MAX_PROTOCOL_FEE_BPS": 10000,
+  "MAX_PROTOCOL_FEE_BPS_NO_LIMIT_SENTINEL": 65535,
+  "NATIVE_TOKEN": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+  "RAO_PER_TAO": 1000000000,
+  "orderIdRule": "keccak256(abi.encode(OrderData))",
+  "precompiles": {
+    "addressMapping": "0x000000000000000000000000000000000000080C",
+    "balanceTransfer": "0x0000000000000000000000000000000000000800",
+    "gamma": "0x0000000000000000000000000000000000000814",
+    "neuron": "0x0000000000000000000000000000000000000804",
+    "staking": "0x0000000000000000000000000000000000000805"
+  },
+  "rootSettler": {
+    "MAX_BOND_AMOUNT": 10000000000,
+    "MAX_LIVENESS": 86400,
+    "MIN_BOND_AMOUNT": 650000000,
+    "MIN_LIVENESS": 600,
+    "defaultBondAmount": 1000000000,
+    "defaultLiveness": 7200,
+    "defaultSupportedChains": [
+      1,
+      964
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "chainId": 421614,
+  "name": "Arbitrum Sepolia",
+  "shortName": "arb-sepolia",
+  "env": "stage",
+  "explorer": "https://sepolia.arbiscan.io",
+  "native": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "contracts": {
+    "fullSettler": "0xa4043F06f6468De64D7Bd97EbeAE63A997F1981B",
+    "rootSettler": "0x5a8f7F97bC2D9C58CfD9D001dBE9f080f0B2feE6",
+    "fullSettlerV2": "0x0266955F4d5a10705A5B1746F537E654fc930a62",
+    "rootSettlerV2": "0x3980a63177f264c82C5510b2f2478A53eeC8E7b7",
+    "batchExecutor": "0xC3E3c1618543eA49cD247f6fb67ca2C179a999D8",
+    "taoAlphaSwap": "0x0000000000000000000000000000000000000000",
+    "taoAlphaSwapV2": null,
+    "solverExecutorFactory": "0x945B9023df38Ad985B80c3B4E7B7FB39C57b518c",
+    "solverExecutor": [
+      "0x269019a3334DBBE5E6c01999d988656BF7B1bF0B",
+      "0x15218041ea54fe1Fb53ae9b980e4A0Bc72503791"
+    ],
+    "wstFillCallBuilder": null,
+    "wstTao": null,
+    "wstAlphaRegistry": null,
+    "gammaHelper": null
+  },
+  "tokens": {
+    "usdc": "0x1fb16b91745d6d73F54823202aa6457B8C9c5161",
+    "wrappedNative": "0x980b62da83eff3d4576c647993b0c1d7faf17c73"
+  },
+  "settlement": {
+    "chainId": 421614,
+    "usdc": "0x1fb16b91745d6d73F54823202aa6457B8C9c5161"
+  },
+  "uniswapV3": {
+    "factory": "0x248AB79Bbb9bC29bB72f7Cd42F17e054Fc40188e",
+    "nonfungiblePositionManager": "0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65",
+    "quoterV2": "0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B",
+    "swapRouter": "0x101F443B4d1b059569D643917553c771E1b9663E",
+    "defaultFee": 3000,
+    "wethUsdcPool3000": "0x0000000000000000000000000000000000000000"
+  },
+  "layerZero": {
+    "eid": 40231,
+    "stargateAdapter": "0x1fb16b91745d6d73F54823202aa6457B8C9c5161",
+    "dstEid": 0,
+    "slippageBps": 0,
+    "layerZeroEndpoint": "0x6EDCE65403992e310A62460808c4b910D972f10f",
+    "trustedComposeOApp": "0x1fb16b91745d6d73F54823202aa6457B8C9c5161"
+  },
+  "precompiles": null,
+  "roles": {
+    "defaultAdmin": "0x7205cA5ee434775c801Dc23090acaacc968cEa23",
+    "operational": {
+      "solver": [
+        "0x5525757Ee5aA22ad0a8a7B647a1739757D7dd038",
+        "0x125aaDcC9897e92eb00b82A17757f0A821081aC6"
+      ],
+      "bridger": [
+        "0xC44c4704195D3F1295bF42d5b6a94eCfe1eEF3AA"
+      ],
+      "refunder": [
+        "0xB03E81C4407E311493247694b96fd0eBA9802D18"
+      ],
+      "proposer": [
+        "0xB6a006BF4e057014eF3dBB569926735faE9A7688"
+      ],
+      "disputeResolver": [
+        "0x7205cA5ee434775c801Dc23090acaacc968cEa23"
+      ],
+      "pauser": [
+        "0x7205cA5ee434775c801Dc23090acaacc968cEa23"
+      ],
+      "feeClaimer": [
+        "0x26cFBa47a80822fEc7CB0d91eB80E8ac72A0e2Ae"
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+packages:
+  - js
+  - test
+
+# Supply-chain settings (pnpm 10.26+; older pnpm ignores them). CI installs with npm, so these apply to
+# local pnpm installs.
+# Don't install a package version until it has been public for 7 days.
+minimumReleaseAge: 10080
+# Refuse a transitive dependency from a git URL or tarball instead of the registry.
+blockExoticSubdeps: true
+# Refuse an update whose publish provenance is weaker than the previous version's.
+trustPolicy: no-downgrade

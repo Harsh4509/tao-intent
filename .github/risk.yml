@@ -1,0 +1,26 @@
+# Path floor for the risk gate (tao-com-official/ci-workflows, risk-gate.yml). Read from the base
+# branch, so a change here applies from the next PR. One High file makes a PR High; every file Low
+# makes it Low (a file matching both a high and a low glob is High); anything else is Medium.
+# .github/**, REVIEW.md and .claude/** are High even without this file.
+high:
+  # CI, workflows that hold keys, review and risk config
+  - .github/**
+  - .gitmodules
+  # Contracts and the libraries and dependencies they compile against
+  - src/**
+  - lib/**
+  - foundry.toml
+  - foundry.lock
+  # Deploy, broadcast and scenario scripts that run with the keys, and the chain config they read
+  # Everything under script/: the JS and TS scenario code also signs with the CI keys, and its
+  # package.json is installed in every key-holding job.
+  - script/**
+  - Makefile
+  # The published registry other services trust for addresses and ABIs
+  - registry/**
+low:
+  - '**/*.md'
+  - docs/**
+  - '*.png'
+  - assets/**
+  - x-ray/**

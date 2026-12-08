@@ -1,0 +1,450 @@
+{
+  "BondSet": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "newBondAmount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "BondSet(uint256)",
+    "topic0": "0x1b44689fb73c0c9cdf591d534287488fc7959fd3647346821063a3e567ec9a99"
+  },
+  "Claim": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "solver",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "bundleId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "Claim(address,uint256,uint256)",
+    "topic0": "0x34fcbac0073d7c3d388e51312faf357774904998eeb8fca628b9e6f65ee1cbf7"
+  },
+  "DisputeResolved": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "proposer",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "disputer",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "bundleId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "rootBundle",
+        "type": "(bytes32,bytes32,address,uint32,uint8)"
+      }
+    ],
+    "signature": "DisputeResolved(address,address,uint256,(bytes32,bytes32,address,uint32,uint8))",
+    "topic0": "0x5e6d15c1d56ce260614da6c8ea72cd711b2792b1455cacc387d5dc543b6992c6"
+  },
+  "FundsReceived": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "transferKey",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "fromChain",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "name": "bundleId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "sentAtTimestamp",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "paymentAmount",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "feeAmount",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "actualReceivedAmount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "FundsReceived(bytes32,uint256,uint256,uint256,uint256,uint256,uint256)",
+    "topic0": "0x281de5fe95099fb7133523ce1173b4cf46ccf1d85c0eb3f3cd224a1af50b6225"
+  },
+  "IntentFilled": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "solver",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "payTo",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "name": "order",
+        "type": "(address,uint32,address,uint256,address,uint256,uint256,uint256,bytes32,bytes32,bytes,uint256,address,bytes32,uint32)"
+      }
+    ],
+    "signature": "IntentFilled(address,address,(address,uint32,address,uint256,address,uint256,uint256,uint256,bytes32,bytes32,bytes,uint256,address,bytes32,uint32))",
+    "topic0": "0x1ef185e1f7b1bfc6474389f910b0e97b415209983ad8655d5b2d93bcc6fda88b"
+  },
+  "LivenessSet": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "newLiveness",
+        "type": "uint32"
+      }
+    ],
+    "signature": "LivenessSet(uint32)",
+    "topic0": "0xf0428aaf3098be55f434db6903b24a1a9837a1c0e6b420142dc55aab7abf3811"
+  },
+  "Open": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "orderId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "name": "resolvedOrder",
+        "type": "(address,uint256,uint32,uint32,bytes32,(bytes32,uint256,bytes32,uint256)[],(bytes32,uint256,bytes32,uint256)[],(uint256,bytes32,bytes)[])"
+      }
+    ],
+    "signature": "Open(bytes32,(address,uint256,uint32,uint32,bytes32,(bytes32,uint256,bytes32,uint256)[],(bytes32,uint256,bytes32,uint256)[],(uint256,bytes32,bytes)[]))",
+    "topic0": "0x3448bbc2203c608599ad448eeb1007cea04b788ac631f9f558e8dd01a3c27b3d"
+  },
+  "OrphanFundsAccounted": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "guid",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "fromChain",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "name": "bundleId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "paymentAmount",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "feeAmount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "OrphanFundsAccounted(bytes32,uint256,uint256,uint256,uint256)",
+    "topic0": "0xa6b1a94203e211c8b8999c72b50f622b9cd4dc6894661d46a562c3d8138b668a"
+  },
+  "Paused": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "signature": "Paused(address)",
+    "topic0": "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258"
+  },
+  "ProposeRootBundle": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "challengePeriodEndTimestamp",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "name": "bundleId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "name": "bundleEvaluationInitBlockNumbers",
+        "type": "uint256[]"
+      },
+      {
+        "indexed": false,
+        "name": "bundleEvaluationEndBlockNumbers",
+        "type": "uint256[]"
+      },
+      {
+        "indexed": false,
+        "name": "repaymentRoot",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "name": "slowRelayRoot",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "name": "proposer",
+        "type": "address"
+      }
+    ],
+    "signature": "ProposeRootBundle(uint32,uint256,uint256[],uint256[],bytes32,bytes32,address)",
+    "topic0": "0xc06b8f5c7a84a6ee7c472dab067c4a53f8508fc855373359e889456fcab98772"
+  },
+  "Refunded": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "orderId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "recipient",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "Refunded(bytes32,address,address,uint256)",
+    "topic0": "0x2e0668a62a5f556368dca9c7113e20f2852c05155548243804bf714ce72b25a6"
+  },
+  "RoleAdminChanged": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "role",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "previousAdminRole",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "newAdminRole",
+        "type": "bytes32"
+      }
+    ],
+    "signature": "RoleAdminChanged(bytes32,bytes32,bytes32)",
+    "topic0": "0xbd79b86ffe0ab8e8776151514217cd7cacd52c909f66475c3af44e129f0b00ff"
+  },
+  "RoleGranted": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "role",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "account",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "signature": "RoleGranted(bytes32,address,address)",
+    "topic0": "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  },
+  "RoleRevoked": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "role",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "name": "account",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "signature": "RoleRevoked(bytes32,address,address)",
+    "topic0": "0xf6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b"
+  },
+  "RootBundleDispute": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "disputer",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "name": "rootBundle",
+        "type": "(bytes32,bytes32,address,uint32,uint8)"
+      }
+    ],
+    "signature": "RootBundleDispute(address,(bytes32,bytes32,address,uint32,uint8))",
+    "topic0": "0x474964e59053ccf63af889e4c96c34e68dad6f4dc65888f3c428c91cac0b7ae7"
+  },
+  "SupportedChainsSet": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "newSupportedChains",
+        "type": "uint256[]"
+      }
+    ],
+    "signature": "SupportedChainsSet(uint256[])",
+    "topic0": "0x9f686b01ace06f73e5ba434b5e77eef01809f2c361c9fa6d6e34cefb4b5afe94"
+  },
+  "Unpaused": {
+    "emitters": [
+      "FullSettlerV2",
+      "OftFullSettlerV2",
+      "RootSettlerV2",
+      "TaoFullSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": false,
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "signature": "Unpaused(address)",
+    "topic0": "0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa"
+  },
+  "Withdrawn": {
+    "emitters": [
+      "RootSettlerV2"
+    ],
+    "inputs": [
+      {
+        "indexed": true,
+        "name": "recipient",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "signature": "Withdrawn(address,uint256)",
+    "topic0": "0x7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d5"
+  }
+}

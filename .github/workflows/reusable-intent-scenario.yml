@@ -1,0 +1,113 @@
+name: Reusable Intent Scenario
+
+on:
+  workflow_call:
+    inputs:
+      npm_script:
+        description: npm script under script/js (e.g. test:intents:s1)
+        required: true
+        type: string
+      environment:
+        description: Network environment
+        required: false
+        type: string
+        default: testnet
+      timeout_minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 30
+      requires_stake_env:
+        description: Inject OPEN_INTENT_SUBTENSOR_* / OPEN_INTENT_ALPHA_* vars for stake-as-output scenarios
+        required: false
+        type: boolean
+        default: false
+      wst_alpha_netuid:
+        description: WST_ALPHA_NETUID for wstAlpha vault lookup. Empty keeps the scenario default (288).
+        required: false
+        type: string
+        default: ""
+    # A reusable workflow sees only the secrets its caller passes, environment secrets included: an
+    # unpassed one resolves to ''. Callers pass the chosen network's; values come from the job's environment.
+    secrets:
+      SEPOLIA_RPC_URL:
+        required: false
+      ARBITRUM_SEPOLIA_RPC_URL:
+        required: false
+      SUBTENSOR_EVM_TESTNET_RPC_URL:
+        required: false
+      ETH_RPC_URL:
+        required: false
+      BASE_RPC_URL:
+        required: false
+      SUBTENSOR_EVM_RPC_URL:
+        required: false
+      INTENTS_PRIVATE_KEY_TESTNET:
+        required: false
+      INTENTS_PRIVATE_KEY_MAINNET:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-intent-broadcasts-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  run-scenario:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Mainnet runs only when the caller picks environment=mainnet; anything else is testnet. The
+    # `mainnet` environment holds the mainnet key and RPCs, is limited to main and needs a
+    # reviewer; `testnet` holds the testnet keys and RPCs. Only the chosen network's secrets
+    # are passed in.
+    environment: ${{ (inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      INTENT_ENV: ${{ (inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+      SEPOLIA_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.SEPOLIA_RPC_URL || '' }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.ARBITRUM_SEPOLIA_RPC_URL || '' }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ !(inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_TESTNET_RPC_URL || '' }}
+      ETH_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.ETH_RPC_URL || '' }}
+      BASE_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.BASE_RPC_URL || '' }}
+      SUBTENSOR_EVM_RPC_URL: ${{ (inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_RPC_URL || '' }}
+      INTENTS_PRIVATE_KEY_TESTNET: ${{ !(inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_TESTNET || '' }}
+      INTENTS_PRIVATE_KEY_MAINNET: ${{ (inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_MAINNET || '' }}
+      QUOTER_API_BASE_URL_TESTNET: ${{ vars.QUOTER_API_BASE_URL_TESTNET }}
+      QUOTER_API_BASE_URL_MAINNET: ${{ vars.QUOTER_API_BASE_URL_MAINNET }}
+      OPEN_INTENT_SUBTENSOR_NETUID: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_NETUID_MAINNET || '1') || '' }}
+      OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY_MAINNET || '0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d') || '' }}
+      OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY_MAINNET || '0x0677f109d9444d4b95943b9d54dcbb7a4050116f098ad7ee26e0e2ec0383ca9c') || '' }}
+      OPEN_INTENT_ALPHA_NETUID: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_NETUID_MAINNET || '1') || '' }}
+      OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY_MAINNET || '0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d') || '' }}
+      OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY: ${{ inputs.requires_stake_env && (inputs.environment == 'mainnet' && vars.OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY_MAINNET || '0x0677f109d9444d4b95943b9d54dcbb7a4050116f098ad7ee26e0e2ec0383ca9c') || '' }}
+      WST_ALPHA_NETUID: ${{ inputs.wst_alpha_netuid }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Validate required environment variables
+        run: |
+          source script/open-intent-chains.sh
+          require_open_intent_env
+
+      - name: Install JS dependencies
+        run: |
+          npm install --prefix script/js
+          npm install --prefix script/test
+
+      - name: Run intent scenario
+        env:
+          NPM_SCRIPT: ${{ inputs.npm_script }}
+        run: cd script/js && npm run "$NPM_SCRIPT"

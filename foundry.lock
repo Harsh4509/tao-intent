@@ -1,0 +1,14 @@
+{
+  "lib/openzeppelin-contracts-upgradeable": {
+    "rev": "20747690f520390184dbdf94b7af8ce16e7d5836"
+  },
+  "lib/LayerZero-v2": {
+    "rev": "9c741e7f9790639537b1710a203bcdfd73b0b9ac"
+  },
+  "lib/stargate-v2": {
+    "rev": "cdacaa6e74776a00d16fb820b062c64cc364d279"
+  },
+  "lib/forge-std": {
+    "rev": "f61e4dd133379a4536a54ee57a808c9c00019b60"
+  }
+}

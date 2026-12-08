@@ -1,0 +1,83 @@
+# The AI code review and security review, from the shared workflows in tao-com-official/ci-workflows.
+# The reviews, their prompts and the posting rules live there; this file only says what to read from
+# this repo. The checks are `claude-review / review` and `security-review / review`. The security
+# review reads .github/security-review.md from the base branch. The org ruleset's risk gate
+# (risk-gate (org)) reads both reviews' results from this file's pull_request runs
+# (review_workflows in .github/risk-gate.json). A Dependabot PR never calls Claude: both pass or
+# fail on the `Dependabot review` status.
+name: AI review
+
+on:
+  pull_request:
+    # `labeled`: adding `ai:security-now` runs the security review on a Low risk PR too, and adding `ai:review`
+    # asks for a fresh code review of the head. On the first, the code review reuses its review of the head SHA
+    # instead of running again. No issue_comment: a comment run would check out the PR head with secrets.
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  # For the merge queue once it's on. The called jobs pass straight through there: the PR was
+  # reviewed before it queued.
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  claude-review:
+    # The most the called jobs can have. Since claude-review v0.3.0 no job resolves threads (a person
+    # does), so contents: read is enough.
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      actions: read
+      statuses: read # the Dependabot-only step; GitHub won't start the run without it
+    uses: tao-com-official/ci-workflows/.github/workflows/claude-review.yml@0e40941a1f60712964d948e95f4979a077b788a6 # ci-workflows main 0e40941; no claude-review tag at this commit. Since 3e298dc: medium effort on every tier (#119), gh read retries (#120), token-2 failover on a limit (#125, #127), no Claude on Dependabot PRs (#132), plus a same-contents pin change (#88)
+    with:
+      # Read from the base branch, never the PR, so a PR can't rewrite the rules it's reviewed against.
+      review_docs: |
+        README.md
+        SYSTEM_OVERVIEW.md
+        x-ray/invariants.md
+      skip_paths: |
+        lib/**
+        registry/**
+        **/pnpm-lock.yaml
+        **/package-lock.json
+      runs_on: blacksmith-2vcpu-ubuntu-2404
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Optional: a second Claude OAuth token (another account) the retries use when
+      # CLAUDE_CODE_OAUTH_TOKEN runs out or hits a limit. Empty or unset: the first token alone.
+      CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}
+
+  # The AI security review, after the code review and on the same head SHA, whatever the code review found
+  # (security-review v0.8.0): it needs only the code review's tier. A Low risk PR passes without a review,
+  # recorded in its meta as `skipped: low` for the risk gate (.github/risk-gate.json: low_skip_record); the
+  # label `ai:security-now` runs one all the same. Never skipped: always() keeps it running when the code
+  # review failed, so the check is red rather than missing or skipped.
+  security-review:
+    needs: claude-review
+    if: always()
+    permissions:
+      contents: read # security-review v0.5.0+ resolves no threads
+      pull-requests: write
+      actions: read
+      statuses: read # the Dependabot-only step; GitHub won't start the run without it
+    uses: tao-com-official/ci-workflows/.github/workflows/security-review.yml@9c4e7916a7a132e0264a73ab189b72e1f7f5a969 # security-review-v0.8.0 (ci-workflows main 9c4e791: no wait for the code review; records a Low risk skip)
+    with:
+      # Since security-review v0.8.0 only review_tier is read; the other three are still declared (unused)
+      # and stay, as in the ci-workflows caller template.
+      review_result: ${{ needs.claude-review.result }}
+      review_commit_sha: ${{ needs.claude-review.outputs.commit_sha }}
+      review_important: ${{ needs.claude-review.outputs.important }}
+      review_tier: ${{ needs.claude-review.outputs.tier }}
+      skip_paths: |
+        lib/**
+        registry/**
+        **/pnpm-lock.yaml
+        **/package-lock.json
+      runs_on: blacksmith-2vcpu-ubuntu-2404
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Optional: a second Claude OAuth token (another account) the retries use when
+      # CLAUDE_CODE_OAUTH_TOKEN runs out or hits a limit. Empty or unset: the first token alone.
+      CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}

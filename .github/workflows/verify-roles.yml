@@ -1,0 +1,70 @@
+name: Verify Roles
+
+# Runs only when the chain config changes. Verifies that every required AccessControl
+# role on the deployed contracts (per script/config/chains.json) is granted to at least
+# one expected address on each testnet, including post-deploy operational keys
+# (solver, bridger, refunder from operationalRoles), so missing wiring is caught at PR time.
+
+on:
+  pull_request:
+    paths:
+      - "script/config/chains.json"
+  push:
+    branches:
+      - staging
+      - main
+    paths:
+      - "script/config/chains.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-roles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-roles:
+    name: ${{ matrix.name }}
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    environment: testnet-rpc
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Sepolia
+            chain_id: 11155111
+            rpc_secret: SEPOLIA_RPC_URL
+          - name: Arbitrum Sepolia
+            chain_id: 421614
+            rpc_secret: ARBITRUM_SEPOLIA_RPC_URL
+          - name: Subtensor EVM Testnet
+            chain_id: 945
+            rpc_secret: SUBTENSOR_EVM_TESTNET_RPC_URL
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - name: Verify roles on ${{ matrix.name }} (chain ${{ matrix.chain_id }})
+        env:
+          RPC_URL: ${{ secrets[matrix.rpc_secret] }}
+          CHAIN_ID: ${{ matrix.chain_id }}
+        run: |
+          if [ -z "$RPC_URL" ]; then
+            echo "::warning::No RPC URL secret (${{ matrix.rpc_secret }}) available - skipping ${{ matrix.name }} (chain ${{ matrix.chain_id }}). Secrets are unavailable on forked PRs."
+            exit 0
+          fi
+          # Read-only cast calls (eth_call), not `forge script`: the latter fails on
+          # Subtensor EVM (chain 945) because its block headers omit prevrandao. This
+          # path works uniformly on every chain in the matrix.
+          bash script/verify-roles.sh

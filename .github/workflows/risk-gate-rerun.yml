@@ -1,0 +1,58 @@
+# Copy to <app>/.github/workflows/risk-gate-rerun.yml in a repo the org ruleset `risk-gate (org)`
+# targets (see the README's "Org ruleset enforcement"). Never make it required: it only re-runs.
+#
+# The ruleset's required workflow (risk-gate-org.yml) runs only on pull_request (opened, synchronize,
+# reopened) and merge_group. This helper re-runs that run when something it judged changes:
+# - a review submitted or dismissed: its `risk-gate-org / gate` job, which reads the approvals again;
+# - the PR marked ready, or retargeted: the whole run (config reads the live draft state and the new base,
+#   and classify runs);
+# - the AI review finishing for the head: its gate job, which reads its verdict.
+#   The org security gate (security-gate-org.yml) re-runs the gate job itself once its verdicts are
+#   uploaded (security-gate v0.2.0), so this repo has no security-scans caller to wait for.
+# A pull_request run uses the PR's own copy of this file, so a PR can edit or delete it, and a re-run can
+# fail. A verdict that waits on something (scans, the AI review, an approval, marking ready: a draft's
+# run is always red) then stays red. A change that should turn a green gate red (a dismissed approval,
+# changes requested, a retarget) is not caught without it: enable the merge queue on enforced repos, so
+# the merge_group run judges again from live data.
+#
+# Pin the reusable workflow to the release tag's commit SHA, with the tag in a comment. Since risk-gate
+# v0.9.0 it calls risk-gate-rerun.yml (one job, one check: `risk-gate-rerun / rerun`), not risk-gate.yml with
+# `rerun: true` (deprecated), whose skipped classify, config and gate jobs added three checks to every call.
+name: risk-gate-rerun
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+  pull_request:
+    types: [edited, ready_for_review]
+  # The name is the `name:` of this repo's AI review workflow (ai-review.yml): keep it, and the paths
+  # in the job's `if:`, in step with review_workflows in its .github/risk-gate.json.
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- no checkout: it only re-runs this PR head's risk-gate (org) run
+    workflows: [AI review]
+    types: [completed]
+
+permissions: {}
+
+# One group per PR or finished run and event, so no re-run replaces another PR's.
+concurrency:
+  group: risk-gate-rerun-${{ github.event.pull_request.number || github.event.workflow_run.id || github.sha }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  # Its checks are `risk-gate-rerun / …`, never a required name. workflow_run matches the `workflows:`
+  # names alone, and a PR can add a workflow with one of those names, so on workflow_run the finished
+  # run must also be the repo's review file (with or without an `@<ref>` suffix). The called rerun job
+  # checks the path again, exactly, against .github/risk-gate.json's files.
+  risk-gate-rerun:
+    if: >-
+      github.event_name != 'workflow_run' || (
+      github.event.workflow_run.path == '.github/workflows/ai-review.yml' ||
+      startsWith(github.event.workflow_run.path, '.github/workflows/ai-review.yml@'))
+    uses: tao-com-official/ci-workflows/.github/workflows/risk-gate-rerun.yml@27d6833a5408a7b01212fc184f5ba299d52e78d2 # risk-gate-v0.13.0
+    permissions:
+      # Exactly the called rerun job's (GitHub refuses the call with less).
+      actions: write # re-run the risk-gate (org) run's gate job
+      contents: read # .github/risk-gate.json
+      pull-requests: read # the PR's current head
+    with:
+      config: base

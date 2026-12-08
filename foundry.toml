@@ -1,0 +1,76 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.30"
+evm_version = "prague"
+via_ir = true
+fs_permissions = [{ access = "read-write", path = "./" }]
+gas_reports = ["*"]
+cache_path = "forge-cache"
+optimizer = true
+optimizer_runs = 100000
+# These settlers exceed the EIP-170 runtime limit at 100_000 runs.
+# TaoFullSettlerV2 also exceeds at 200 once GammaMintLib is inlined; keep it at 1 run.
+# TaoAlphaSwapV2 exceeds at 100_000 once pool-hotkey association is inlined; cap at 200.
+additional_compiler_profiles = [
+    { name = "tao-full-settler", optimizer = true, optimizer_runs = 1, via_ir = true },
+    { name = "oft-full-settler", optimizer = true, optimizer_runs = 200, via_ir = true },
+    { name = "tao-alpha-swap-v2", optimizer = true, optimizer_runs = 200, via_ir = true },
+]
+compilation_restrictions = [
+    { paths = "src/contracts/FullSettlerV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 200 },
+    { paths = "src/contracts/bridge-specific-settlers/TaoFullSettlerV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 1 },
+    { paths = "src/contracts/bridge-specific-settlers/OftFullSettlerV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 200 },
+    { paths = "src/contracts/TaoAlphaSwapV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 200 },
+]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+
+remappings = [
+    '@layerzerolabs/lz-evm-protocol-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/protocol/',
+    '@layerzerolabs/lz-evm-oapp-v2/=lib/LayerZero-v2/packages/layerzero-v2/evm/oapp/',
+    '@openzeppelin/contracts/=lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/',
+    '@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/',
+    '@stargate-v2/=lib/stargate-v2/packages/stg-evm-v2/src/',
+]
+
+[profile.ci]
+via_ir = false
+optimizer = true
+optimizer_runs = 200
+# forge build --sizes runs on this profile. Without IR, TaoFullSettlerV2 stays over the
+# EIP-170 limit even at 1 optimizer run, so this build compiles it with IR. TaoAlphaSwapV2
+# crosses the same limit without IR once it mints gamma, so it uses that profile too.
+additional_compiler_profiles = [
+    { name = "tao-full-settler-ci", optimizer = true, optimizer_runs = 1, via_ir = true },
+]
+compilation_restrictions = [
+    { paths = "src/contracts/bridge-specific-settlers/TaoFullSettlerV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 1, via_ir = true },
+    { paths = "src/contracts/TaoAlphaSwapV2.sol", min_optimizer_runs = 1, max_optimizer_runs = 200, via_ir = true },
+]
+
+# Coverage instrumentation breaks when compilation_restrictions force a multi-profile
+# compile. Keep size/IR exceptions on ci and default; run coverage on this profile only.
+# Profiles inherit default, so these two must be cleared explicitly. forge coverage itself
+# disables the optimizer and via-IR unless --ir-minimum is passed.
+[profile.coverage]
+additional_compiler_profiles = []
+compilation_restrictions = []
+
+# Format with Foundry v1.5.0 (match CI / org forge-fmt). Use `foundryup --install v1.5.0` locally.
+[fmt]
+bracket_spacing = false
+int_types = "long"
+line_length = 120
+multiline_func_header = "params_first"
+number_underscore = "thousands"
+quote_style = "double"
+tab_width = 4
+
+# >>> fizz fuzz profile
+# Select with FOUNDRY_PROFILE=fuzz. FullSettlerV2, OftFullSettlerV2 and TaoFullSettlerV2 still
+# compile with IR: compilation_restrictions inherited from the default profile force it.
+[profile.fuzz]
+via_ir = false
+# <<< fizz fuzz profile

@@ -1,0 +1,43 @@
+# Owners for the files that decide how this repo is checked and reviewed, and for the funds-sensitive
+# paths: the contracts, the deploy and scenario scripts, the published registry, the build and the
+# libraries they compile against. The funds-sensitive list follows .github/risk.yml (its High
+# paths). Everything else has no owner on purpose. The last matching line wins.
+
+# CI, the agent instructions and this file.
+/.github/                  @tao-com-official/devops
+/AGENTS.md                 @tao-com-official/devops
+/CLAUDE.md                 @tao-com-official/devops
+/.claude/                  @tao-com-official/devops
+/.agents/                  @tao-com-official/devops
+/.gitleaks*                @tao-com-official/devops
+
+# The contracts.
+/src/                      @tao-com-official/devops
+
+# Deploy, broadcast and scenario scripts (they run with the keys) and the chain config they read.
+/script/                   @tao-com-official/devops
+/Makefile                  @tao-com-official/devops
+/.env.example              @tao-com-official/devops
+
+# The published registry of addresses and ABIs that other services trust.
+/registry/                 @tao-com-official/devops
+
+# Scanner and lint config that can switch findings off. The baselines in .github/baselines/, the actionlint and
+# zizmor config and the Slither baseline are under /.github/ above. Unanchored names are read from any folder.
+.solhint*                  @tao-com-official/devops
+/package.json              @tao-com-official/devops
+/slither.db.json           @tao-com-official/devops
+.shellcheckrc              @tao-com-official/devops
+shellcheckrc               @tao-com-official/devops
+/.hadolint.y*ml            @tao-com-official/devops
+/zizmor.y*ml               @tao-com-official/devops
+/.semgrepignore            @tao-com-official/devops
+/osv-scanner.toml          @tao-com-official/devops
+
+# Compiler and build config, remappings, and the libraries (submodules) the contracts compile against.
+/foundry.toml              @tao-com-official/devops
+/foundry.lock              @tao-com-official/devops
+/slither.config.json       @tao-com-official/devops
+/remappings.txt            @tao-com-official/devops
+/.gitmodules               @tao-com-official/devops
+/lib/                      @tao-com-official/devops

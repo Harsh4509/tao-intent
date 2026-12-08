@@ -1,0 +1,73 @@
+name: Registry Freshness
+
+# The registry/ directory is the machine-readable single source of truth consumed by
+# FE/BE/solver/observability. This gate regenerates it and fails if the PR changed
+# contracts or chain config without committing the matching registry update — a stale
+# registry is a red PR, never a silent drift window.
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "script/config/**"
+      - "script/registry/**"
+      - "script/ci/settler-abi-contracts.json"
+      - "registry/**"
+      - "foundry.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freshness:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Deliberately NOT profile.ci: registry artifacts embed bytecode, which differs
+    # between via-ir (default) and the ci profile. Regeneration must match local runs.
+    env:
+      FOUNDRY_PROFILE: default
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+          # Full history, so origin/<base> is here for the version check without a credentialed fetch.
+          fetch-depth: 0
+
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Regenerate registry
+        run: make registry
+
+      - name: Fail if registry is stale
+        run: |
+          if ! git diff --exit-code -- registry/; then
+            echo ""
+            echo "::error::registry/ is stale. Run 'make registry' locally and commit the result."
+            exit 1
+          fi
+
+      - name: Require version bump when registry content changed vs base
+        run: |
+          BASE="origin/$GITHUB_BASE_REF"
+          if ! git diff --quiet "$BASE" -- registry/ ':(exclude)registry/package.json'; then
+            BASE_VERSION=$(git show "$BASE:registry/package.json" 2>/dev/null | jq -r .version || echo "")
+            HEAD_VERSION=$(jq -r .version registry/package.json)
+            if [[ "$BASE_VERSION" == "$HEAD_VERSION" ]]; then
+              echo "::error::registry content changed but registry/package.json version is still $HEAD_VERSION. Bump it (MAJOR: typehash/struct/event/enum breaking; MINOR: new chain/contract or address change; PATCH: metadata)."
+              exit 1
+            fi
+            echo "Registry changed: $BASE_VERSION -> $HEAD_VERSION"
+          else
+            echo "No registry content change vs $BASE."
+          fi

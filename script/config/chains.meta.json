@@ -1,0 +1,100 @@
+{
+  "_readme": "Hand-edited overlay for script/config/chains.json. Holds facts chains.json cannot express: chain identity, env membership, own LayerZero EID, and subtensor precompiles. Operational role holders live in chains.json: operationalRoles.solver is the full solver list, and operationalRoles.solverExecutor is the executor list published as contracts.solverExecutor. Meta does not append solvers. Other roles stay one address in chains.json; meta may still list extra holders for those. Merged into registry/chains/*.json by script/registry/build-chains.mjs. Unknown values are null, never guessed.",
+  "environments": {
+    "stage": {"chainIds": [11155111, 421614, 945], "settlementChainId": 421614, "subtensorChainId": 945},
+    "mainnet": {"chainIds": [1, 8453, 964], "settlementChainId": 8453, "subtensorChainId": 964},
+    "local": {"chainIds": [31337], "settlementChainId": 1, "subtensorChainId": null}
+  },
+  "chains": {
+    "1": {
+      "name": "Ethereum",
+      "shortName": "mainnet",
+      "env": "mainnet",
+      "explorer": "https://etherscan.io",
+      "native": {"symbol": "ETH", "decimals": 18},
+      "lzEid": 30101,
+      "precompiles": null,
+      "operationalRoles": null,
+      "_note": "Operational role holders live in chains.json."
+    },
+    "8453": {
+      "name": "Base",
+      "shortName": "base",
+      "env": "mainnet",
+      "explorer": "https://basescan.org",
+      "native": {"symbol": "ETH", "decimals": 18},
+      "lzEid": 30184,
+      "precompiles": null,
+      "operationalRoles": null,
+      "_note": "Settlement chain (mainnet). Primary operational role holders live in chains.json."
+    },
+    "964": {
+      "name": "Subtensor EVM",
+      "shortName": "subtensor",
+      "env": "mainnet",
+      "explorer": "https://evm.taostats.io",
+      "native": {"symbol": "TAO", "decimals": 18, "substrateDecimals": 9},
+      "lzEid": 30374,
+      "precompiles": {
+        "balanceTransfer": "0x0000000000000000000000000000000000000800",
+        "staking": "0x0000000000000000000000000000000000000805",
+        "alpha": "0x0000000000000000000000000000000000000808",
+        "addressMapping": "0x000000000000000000000000000000000000080C",
+        "gamma": "0x0000000000000000000000000000000000000814",
+        "neuron": "0x0000000000000000000000000000000000000804"
+      },
+      "operationalRoles": null,
+      "_note": "lzEid 30374 previously lived only in ProductionDeploy.md prose. taoAlphaSwap missing in chains.json (hotfix H6). alpha precompile used by solver only; not referenced by contracts."
+    },
+    "11155111": {
+      "name": "Ethereum Sepolia",
+      "shortName": "sepolia",
+      "env": "stage",
+      "explorer": "https://sepolia.etherscan.io",
+      "native": {"symbol": "ETH", "decimals": 18},
+      "lzEid": 40161,
+      "precompiles": null,
+      "operationalRoles": null,
+      "_note": "Solver holders live in chains.json operationalRoles.solver."
+    },
+    "421614": {
+      "name": "Arbitrum Sepolia",
+      "shortName": "arb-sepolia",
+      "env": "stage",
+      "explorer": "https://sepolia.arbiscan.io",
+      "native": {"symbol": "ETH", "decimals": 18},
+      "lzEid": 40231,
+      "precompiles": null,
+      "operationalRoles": null,
+      "_note": "Settlement chain (stage)."
+    },
+    "945": {
+      "name": "Subtensor EVM Testnet",
+      "shortName": "subtensor-testnet",
+      "env": "stage",
+      "explorer": null,
+      "native": {"symbol": "TAO", "decimals": 18, "substrateDecimals": 9},
+      "lzEid": null,
+      "precompiles": {
+        "balanceTransfer": "0x0000000000000000000000000000000000000800",
+        "staking": "0x0000000000000000000000000000000000000805",
+        "alpha": "0x0000000000000000000000000000000000000808",
+        "addressMapping": "0x000000000000000000000000000000000000080C",
+        "gamma": "0x0000000000000000000000000000000000000814",
+        "neuron": "0x0000000000000000000000000000000000000804"
+      },
+      "operationalRoles": null,
+      "_note": "Own LayerZero EID unknown; fill in when confirmed against LayerZero deployments."
+    },
+    "31337": {
+      "name": "Anvil",
+      "shortName": "local",
+      "env": "local",
+      "explorer": null,
+      "native": {"symbol": "ETH", "decimals": 18},
+      "lzEid": null,
+      "precompiles": null,
+      "operationalRoles": null
+    }
+  }
+}

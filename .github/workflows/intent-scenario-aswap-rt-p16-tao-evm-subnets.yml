@@ -1,0 +1,33 @@
+name: aSwap P16 TAO(EVM)↔Subnets — Intent Scenario
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Network environment
+        type: choice
+        options:
+          - testnet
+          - mainnet
+        default: testnet
+
+
+permissions:
+  contents: read
+
+jobs:
+  run-scenario:
+    uses: ./.github/workflows/reusable-intent-scenario.yml
+    secrets:
+      SEPOLIA_RPC_URL: ${{ inputs.environment != 'mainnet' && secrets.SEPOLIA_RPC_URL || '' }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ inputs.environment != 'mainnet' && secrets.ARBITRUM_SEPOLIA_RPC_URL || '' }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ inputs.environment != 'mainnet' && secrets.SUBTENSOR_EVM_TESTNET_RPC_URL || '' }}
+      ETH_RPC_URL: ${{ inputs.environment == 'mainnet' && secrets.ETH_RPC_URL || '' }}
+      BASE_RPC_URL: ${{ inputs.environment == 'mainnet' && secrets.BASE_RPC_URL || '' }}
+      SUBTENSOR_EVM_RPC_URL: ${{ inputs.environment == 'mainnet' && secrets.SUBTENSOR_EVM_RPC_URL || '' }}
+      INTENTS_PRIVATE_KEY_TESTNET: ${{ inputs.environment != 'mainnet' && secrets.INTENTS_PRIVATE_KEY_TESTNET || '' }}
+      INTENTS_PRIVATE_KEY_MAINNET: ${{ inputs.environment == 'mainnet' && secrets.INTENTS_PRIVATE_KEY_MAINNET || '' }}
+    with:
+      environment: ${{ inputs.environment }}
+      npm_script: test:intents:aswap-rt-p16
+      requires_stake_env: true

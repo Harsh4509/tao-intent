@@ -1,0 +1,79 @@
+{
+  "chainId": 8453,
+  "name": "Base",
+  "shortName": "base",
+  "env": "mainnet",
+  "explorer": "https://basescan.org",
+  "native": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "contracts": {
+    "fullSettler": "0x0000000000000000000000000000000000000000",
+    "rootSettler": "0xcA910462C8330014197Bc998939334F3e4acbd25",
+    "fullSettlerV2": null,
+    "rootSettlerV2": null,
+    "batchExecutor": "0x0000000000000000000000000000000000000000",
+    "taoAlphaSwap": "0x0000000000000000000000000000000000000000",
+    "taoAlphaSwapV2": null,
+    "solverExecutorFactory": "0x2e1AD51ac068310C2d9761fF2D912701Df0f442C",
+    "solverExecutor": [
+      "0xa255406a02B08c1B39530c52Ac64f24fda3495dB"
+    ],
+    "wstFillCallBuilder": null,
+    "wstTao": null,
+    "wstAlphaRegistry": null,
+    "gammaHelper": null
+  },
+  "tokens": {
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "wrappedNative": "0x4200000000000000000000000000000000000006"
+  },
+  "settlement": {
+    "chainId": 8453,
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  },
+  "uniswapV3": {
+    "factory": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+    "nonfungiblePositionManager": "0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1",
+    "quoterV2": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+    "swapRouter": "0x2626664c2603336E57B271c5C0b26F421741e481",
+    "defaultFee": 500,
+    "wethUsdcPool": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+    "wethUsdcPool500": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+    "wethUsdcPool3000": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+    "wethUsdcPool10000": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69"
+  },
+  "layerZero": {
+    "eid": 30184,
+    "stargateAdapter": "0x27a16dc786820B16E5c9028b75B99F6f604b5d26",
+    "dstEid": 0,
+    "slippageBps": 0,
+    "layerZeroEndpoint": "0x1a44076050125825900e736c501f859c50fE728c",
+    "trustedComposeOApp": "0x27a16dc786820B16E5c9028b75B99F6f604b5d26"
+  },
+  "precompiles": null,
+  "roles": {
+    "defaultAdmin": "0xafD56fB7caBF20f1B016130e18530Db95D8C0B60",
+    "operational": {
+      "solver": [
+        "0x3FE098d2F438673cADC347eA69dA4F90ba6fbe6b"
+      ],
+      "bridger": [
+        "0xe956B097cf8C0fB298DC5D049e912BBF7C7Bac86"
+      ],
+      "refunder": [
+        "0x93549Fe2CC8dE6FBFeE18a0E4fA000c22f9C6E06"
+      ],
+      "proposer": [
+        "0x990aE9d7b191091d70aE24e4220b1cA1fDbb3717"
+      ],
+      "pauser": [
+        "0xafD56fB7caBF20f1B016130e18530Db95D8C0B60"
+      ],
+      "feeClaimer": [
+        "0x94502Bf0EcEcE24267124CFFA810A3fe87F826Fb"
+      ]
+    }
+  }
+}

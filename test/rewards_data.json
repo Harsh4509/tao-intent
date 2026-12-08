@@ -1,0 +1,13 @@
+{
+  "1": {
+    "root": "0xdad15db3d4928603e9bce02956b7999fa9e9926991002dee649cfac1174d1b02",
+    "solver1_proof": [
+      "0xceec47997f6d75f8d1eb00ad055fe77cabe4242e0746937553e30493d99f3017"
+    ],
+    "solver1_amount": 10000000,
+    "solver2_proof": [
+      "0xbf42b3cc29f92f17ff743862e155d110c7f0c6188c50b0cbad5d0f7b6f3ff289"
+    ],
+    "solver2_amount": 20000000
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "chainId": 945,
+  "name": "Subtensor EVM Testnet",
+  "shortName": "subtensor-testnet",
+  "env": "stage",
+  "explorer": null,
+  "native": {
+    "symbol": "TAO",
+    "decimals": 18,
+    "substrateDecimals": 9
+  },
+  "contracts": {
+    "fullSettler": "0x037Acc3fE0B0c1dd51645088D9b125B72EF01020",
+    "rootSettler": "0x5a8f7F97bC2D9C58CfD9D001dBE9f080f0B2feE6",
+    "fullSettlerV2": "0x854db87f92BDefD139F7530b3305EB4612692a57",
+    "rootSettlerV2": "0x3980a63177f264c82C5510b2f2478A53eeC8E7b7",
+    "batchExecutor": "0xC444A76bB1d1bAcB7Edc00D0DEb07042A12a3dD5",
+    "taoAlphaSwap": "0x61C79E105Ea55f1C121dDb3f2702E01a41a5427d",
+    "taoAlphaSwapV2": "0x595301519336896a5D98332020F6b5074F1D9a52",
+    "solverExecutorFactory": "0x945B9023df38Ad985B80c3B4E7B7FB39C57b518c",
+    "solverExecutor": [
+      "0x269019a3334DBBE5E6c01999d988656BF7B1bF0B",
+      "0x15218041ea54fe1Fb53ae9b980e4A0Bc72503791"
+    ],
+    "wstFillCallBuilder": "0x7a7205dC4007dbE9a50DDC2943cfd84068885e6a",
+    "wstTao": "0xdE232C237b1b921b5fD11DffdA76a197CA37a6Fd",
+    "wstAlphaRegistry": "0xCCd556d05E536976B234bAD879bf919586fA842E",
+    "gammaHelper": "0xf3af2fb2c658f7DbdCBc093fae73D2402A98867C"
+  },
+  "tokens": {
+    "usdc": "0xF93b5E1C50c7C65C339529c9a0E1E8e47E177c9A",
+    "wrappedNative": "0x46ca12c03f61336aa9c45BE7d4299E7456b07E79"
+  },
+  "settlement": {
+    "chainId": 421614,
+    "usdc": "0x1fb16b91745d6d73F54823202aa6457B8C9c5161"
+  },
+  "uniswapV3": {
+    "factory": "0x76fFa4b992392623c0c7F5201325B3d462889436",
+    "nonfungiblePositionManager": "0x8bB8a368F3417A9E42e7645dDB08C79FAC017060",
+    "quoterV2": "0x497C6ed804139608dD2F3FD75469063d822ee30e",
+    "swapRouter": "0x045c648dF75f63950fe473cBa3aFC4432466D500",
+    "defaultFee": 3000,
+    "wethUsdcPool3000": "0x8ee914827495A74A0064997a05Ca2c5175E84b98"
+  },
+  "layerZero": {
+    "eid": null,
+    "stargateAdapter": "0xF93b5E1C50c7C65C339529c9a0E1E8e47E177c9A",
+    "dstEid": 40231,
+    "slippageBps": 50,
+    "layerZeroEndpoint": "0x3aCAAf60502791D199a5a5F0B173D78229eBFe32",
+    "trustedComposeOApp": "0xF93b5E1C50c7C65C339529c9a0E1E8e47E177c9A"
+  },
+  "precompiles": {
+    "balanceTransfer": "0x0000000000000000000000000000000000000800",
+    "staking": "0x0000000000000000000000000000000000000805",
+    "alpha": "0x0000000000000000000000000000000000000808",
+    "addressMapping": "0x000000000000000000000000000000000000080C",
+    "gamma": "0x0000000000000000000000000000000000000814",
+    "neuron": "0x0000000000000000000000000000000000000804"
+  },
+  "roles": {
+    "defaultAdmin": "0x7205cA5ee434775c801Dc23090acaacc968cEa23",
+    "operational": {
+      "solver": [
+        "0x5525757Ee5aA22ad0a8a7B647a1739757D7dd038",
+        "0x125aaDcC9897e92eb00b82A17757f0A821081aC6"
+      ],
+      "bridger": [
+        "0xC44c4704195D3F1295bF42d5b6a94eCfe1eEF3AA"
+      ],
+      "refunder": [
+        "0xB03E81C4407E311493247694b96fd0eBA9802D18"
+      ],
+      "proposer": [
+        "0xB6a006BF4e057014eF3dBB569926735faE9A7688"
+      ],
+      "disputeResolver": [
+        "0x7205cA5ee434775c801Dc23090acaacc968cEa23"
+      ],
+      "pauser": [
+        "0x7205cA5ee434775c801Dc23090acaacc968cEa23"
+      ],
+      "feeClaimer": [
+        "0x26cFBa47a80822fEc7CB0d91eB80E8ac72A0e2Ae"
+      ]
+    }
+  }
+}

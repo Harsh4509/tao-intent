@@ -1,0 +1,73 @@
+name: Open Intent Random Once
+
+on:
+  schedule:
+    # Every 2 hours, on the hour, in UTC.
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Network environment
+        type: choice
+        options:
+          - testnet
+          - mainnet
+        default: testnet
+
+concurrency:
+  group: open-intent-broadcasts-${{ (github.event_name == 'workflow_dispatch' && inputs.environment) || 'testnet' }}
+  cancel-in-progress: false
+
+jobs:
+  open-intent-random-once:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Mainnet runs only when dispatched with environment=mainnet (schedules are testnet). The
+    # `mainnet` environment holds the mainnet key and RPCs, is limited to main and needs a
+    # reviewer; `testnet` holds the testnet keys and RPCs. Only the chosen network's secrets
+    # are passed in.
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+    timeout-minutes: 5
+    env:
+      INTENT_ENV: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && 'mainnet' || 'testnet' }}
+      SEPOLIA_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SEPOLIA_RPC_URL || '' }}
+      ARBITRUM_SEPOLIA_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.ARBITRUM_SEPOLIA_RPC_URL || '' }}
+      SUBTENSOR_EVM_TESTNET_RPC_URL: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_TESTNET_RPC_URL || '' }}
+      ETH_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.ETH_RPC_URL || '' }}
+      BASE_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.BASE_RPC_URL || '' }}
+      SUBTENSOR_EVM_RPC_URL: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.SUBTENSOR_EVM_RPC_URL || '' }}
+      INTENTS_PRIVATE_KEY_TESTNET: ${{ !(github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_TESTNET || '' }}
+      INTENTS_PRIVATE_KEY_MAINNET: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'mainnet') && secrets.INTENTS_PRIVATE_KEY_MAINNET || '' }}
+      QUOTER_API_BASE_URL_TESTNET: ${{ vars.QUOTER_API_BASE_URL_TESTNET }}
+      QUOTER_API_BASE_URL_MAINNET: ${{ vars.QUOTER_API_BASE_URL_MAINNET }}
+      OPEN_INTENT_SUBTENSOR_NETUID: ${{ vars.OPEN_INTENT_SUBTENSOR_NETUID }}
+      OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_SUBTENSOR_RECIPIENT_COLDKEY }}
+      OPEN_INTENT_ALPHA_NETUID: ${{ vars.OPEN_INTENT_ALPHA_NETUID }}
+      OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY: ${{ vars.OPEN_INTENT_ALPHA_DELEGATOR_HOTKEY }}
+      OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY: ${{ vars.OPEN_INTENT_ALPHA_RECIPIENT_COLDKEY }}
+      TRANSFER_TAO_TO_ADDRESS: ${{ vars.TRANSFER_TAO_TO_ADDRESS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Validate required environment variables
+        run: |
+          source script/open-intent-chains.sh
+          require_open_intent_env
+
+      - name: Install JS dependencies
+        run: npm install --prefix script/js
+
+      - name: Open one random intent
+        run: make open-intent-random-once

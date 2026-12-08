@@ -1,0 +1,20 @@
+{
+  "Dispute": {
+    "BOTH_WRONG": 4,
+    "DISPUTE_LOST": 3,
+    "DISPUTE_WON": 2,
+    "IN_DISPUTE": 1,
+    "NOT_DISPUTED": 0
+  },
+  "OrderStatus": {
+    "Claimed": 2,
+    "Deposited": 1,
+    "None": 0,
+    "Refunded": 3
+  },
+  "SubtensorOperation": {
+    "AlphaStake": 1,
+    "None": 0,
+    "TransferTao": 2
+  }
+}

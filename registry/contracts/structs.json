@@ -1,0 +1,305 @@
+{
+  "InputOrderData": {
+    "canonicalType": "(address,address,uint24,uint256,uint32,address,uint256,address,uint256,uint256,bytes32,uint16,bytes,address)",
+    "components": [
+      {
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "name": "inputTokenToSwapFrom",
+        "type": "address"
+      },
+      {
+        "name": "poolFee",
+        "type": "uint24"
+      },
+      {
+        "name": "inputAmountToSwapFrom",
+        "type": "uint256"
+      },
+      {
+        "name": "swapDeadline",
+        "type": "uint32"
+      },
+      {
+        "name": "inputToken",
+        "type": "address"
+      },
+      {
+        "name": "inputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "outputToken",
+        "type": "address"
+      },
+      {
+        "name": "outputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "destinationChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "recipient",
+        "type": "bytes32"
+      },
+      {
+        "name": "maxProtocolFeeBps",
+        "type": "uint16"
+      },
+      {
+        "name": "subtensorData",
+        "type": "bytes"
+      },
+      {
+        "name": "refundTo",
+        "type": "address"
+      }
+    ]
+  },
+  "InputOrderDataV2": {
+    "canonicalType": "(address,address,uint24,uint256,uint32,address,uint256,address,uint256,uint256,bytes32,uint16,bytes,address,bytes32,uint32)",
+    "components": [
+      {
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "name": "inputTokenToSwapFrom",
+        "type": "address"
+      },
+      {
+        "name": "poolFee",
+        "type": "uint24"
+      },
+      {
+        "name": "inputAmountToSwapFrom",
+        "type": "uint256"
+      },
+      {
+        "name": "swapDeadline",
+        "type": "uint32"
+      },
+      {
+        "name": "inputToken",
+        "type": "address"
+      },
+      {
+        "name": "inputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "outputToken",
+        "type": "address"
+      },
+      {
+        "name": "outputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "destinationChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "recipient",
+        "type": "bytes32"
+      },
+      {
+        "name": "maxProtocolFeeBps",
+        "type": "uint16"
+      },
+      {
+        "name": "subtensorData",
+        "type": "bytes"
+      },
+      {
+        "name": "refundTo",
+        "type": "address"
+      },
+      {
+        "name": "deliveryBeneficiary",
+        "type": "bytes32"
+      },
+      {
+        "name": "deliveryEid",
+        "type": "uint32"
+      }
+    ]
+  },
+  "OrderData": {
+    "canonicalType": "(address,uint32,address,uint256,address,uint256,uint256,uint256,bytes32,bytes32,bytes,uint256,address)",
+    "components": [
+      {
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "name": "fillDeadline",
+        "type": "uint32"
+      },
+      {
+        "name": "inputToken",
+        "type": "address"
+      },
+      {
+        "name": "inputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "outputToken",
+        "type": "address"
+      },
+      {
+        "name": "outputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "originChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "destinationChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "recipient",
+        "type": "bytes32"
+      },
+      {
+        "name": "destinationSettler",
+        "type": "bytes32"
+      },
+      {
+        "name": "subtensorData",
+        "type": "bytes"
+      },
+      {
+        "name": "nonce",
+        "type": "uint256"
+      },
+      {
+        "name": "refundTo",
+        "type": "address"
+      }
+    ]
+  },
+  "OrderDataV2": {
+    "canonicalType": "(address,uint32,address,uint256,address,uint256,uint256,uint256,bytes32,bytes32,bytes,uint256,address,bytes32,uint32)",
+    "components": [
+      {
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "name": "fillDeadline",
+        "type": "uint32"
+      },
+      {
+        "name": "inputToken",
+        "type": "address"
+      },
+      {
+        "name": "inputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "outputToken",
+        "type": "address"
+      },
+      {
+        "name": "outputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "originChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "destinationChainId",
+        "type": "uint256"
+      },
+      {
+        "name": "recipient",
+        "type": "bytes32"
+      },
+      {
+        "name": "destinationSettler",
+        "type": "bytes32"
+      },
+      {
+        "name": "subtensorData",
+        "type": "bytes"
+      },
+      {
+        "name": "nonce",
+        "type": "uint256"
+      },
+      {
+        "name": "refundTo",
+        "type": "address"
+      },
+      {
+        "name": "deliveryBeneficiary",
+        "type": "bytes32"
+      },
+      {
+        "name": "deliveryEid",
+        "type": "uint32"
+      }
+    ]
+  },
+  "SubtensorData": {
+    "canonicalType": "(uint8,uint32,bytes32,bytes32,uint256)",
+    "components": [
+      {
+        "internalType": "enum TaoFullSettler.SubtensorOperation",
+        "name": "operationType",
+        "type": "uint8"
+      },
+      {
+        "name": "netuid",
+        "type": "uint32"
+      },
+      {
+        "name": "delegatorHotkey",
+        "type": "bytes32"
+      },
+      {
+        "name": "recipientColdkey",
+        "type": "bytes32"
+      },
+      {
+        "name": "amount",
+        "type": "uint256"
+      }
+    ]
+  },
+  "SwapData": {
+    "canonicalType": "(uint24,address,uint256,uint32,address)",
+    "components": [
+      {
+        "name": "poolFee",
+        "type": "uint24"
+      },
+      {
+        "name": "inputToken",
+        "type": "address"
+      },
+      {
+        "name": "inputAmount",
+        "type": "uint256"
+      },
+      {
+        "name": "swapDeadline",
+        "type": "uint32"
+      },
+      {
+        "name": "refundAddress",
+        "type": "address"
+      }
+    ]
+  }
+}

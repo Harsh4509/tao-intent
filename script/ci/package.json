@@ -1,0 +1,16 @@
+{
+  "name": "tao-intents-ci",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compare-abis": "tsx compare-settler-abis.ts"
+  },
+  "dependencies": {
+    "axios": "^1.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

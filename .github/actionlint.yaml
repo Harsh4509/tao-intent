@@ -1,0 +1,7 @@
+# actionlint config for workflows-lint (ci-workflows reads it). Nothing is ignored; the only setting is the
+# runner labels this repo's workflows use, which actionlint doesn't know (Blacksmith's hosted runners). Add a
+# label here when a workflow starts using it.
+self-hosted-runner:
+  labels:
+    - blacksmith-2vcpu-ubuntu-2404
+    - blacksmith-4vcpu-ubuntu-2404
